@@ -387,14 +387,15 @@ export default function EnrollmentModal({
             placeholder={f.placeholder ?? undefined}
             value={value}
             onChange={(e) => setField(f.fieldKey, e.target.value)}
-            className="rounded-lg"
+            onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
+            className="rounded-lg text-base sm:text-sm"
           />
         ) : f.fieldType === "select" ? (
           <Select
             value={value}
             onValueChange={(v) => setField(f.fieldKey, v)}
           >
-            <SelectTrigger id={id} className="h-10 rounded-lg">
+            <SelectTrigger id={id} className="h-10 rounded-lg text-base sm:text-sm">
               <SelectValue placeholder={f.placeholder ?? "Choose..."} />
             </SelectTrigger>
             <SelectContent>
@@ -420,7 +421,8 @@ export default function EnrollmentModal({
             }
             value={value}
             onChange={(e) => setField(f.fieldKey, e.target.value)}
-            className="h-10 rounded-lg"
+            onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
+            className="h-10 rounded-lg text-base sm:text-sm"
           />
         )}
         {f.helpText && (
@@ -451,7 +453,7 @@ export default function EnrollmentModal({
       }}
     >
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-      <DialogContent className="w-[94vw] sm:max-w-[480px] max-h-[92vh] overflow-y-auto p-0 rounded-2xl border border-accent/15">
+      <DialogContent className="w-full max-w-[480px] max-h-[85dvh] sm:max-h-[90vh] overflow-y-auto p-0 rounded-t-2xl rounded-b-2xl max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:left-0 max-sm:translate-x-0 max-sm:w-full max-sm:rounded-b-none border border-accent/15 flex flex-col shadow-2xl">
         {isSuccess ? (
           <div className="py-7 px-5 sm:px-6 flex flex-col space-y-5">
             {/* Header / Celebration */}
@@ -636,8 +638,9 @@ export default function EnrollmentModal({
                         type="number"
                         value={values.age}
                         onChange={(e) => setField("age", e.target.value)}
+                        onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                         placeholder="Enter your age"
-                        className="h-10 rounded-lg border-border bg-background"
+                        className="h-10 rounded-lg border-border bg-background text-base sm:text-sm"
                       />
                       {errors.age && <p className="text-xs text-destructive">{errors.age}</p>}
                     </div>
@@ -713,8 +716,9 @@ export default function EnrollmentModal({
                       id="fullName"
                       value={values.fullName}
                       onChange={(e) => setField("fullName", e.target.value)}
+                      onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                       placeholder={nameField.placeholder ?? "Enter your full name"}
-                      className="h-10 rounded-lg border-border bg-background"
+                      className="h-10 rounded-lg border-border bg-background text-base sm:text-sm"
                       autoComplete="name"
                     />
                     {nameField.helpText && <p className="text-[10px] text-muted-foreground leading-normal">{nameField.helpText}</p>}
@@ -731,8 +735,9 @@ export default function EnrollmentModal({
                       type="email"
                       value={values.email}
                       onChange={(e) => setField("email", e.target.value)}
+                      onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                       placeholder="name@example.com"
-                      className="h-10 rounded-lg border-border bg-background"
+                      className="h-10 rounded-lg border-border bg-background text-base sm:text-sm"
                       autoComplete="email"
                     />
                     {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
@@ -817,7 +822,8 @@ export default function EnrollmentModal({
                             ? `e.g. ${activePhoneRule.example}`
                             : `e.g. ${activePhoneRule.min}-${activePhoneRule.max} digits`
                         }
-                        className="h-10 rounded-lg border-border bg-background flex-1"
+                        onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
+                        className="h-10 rounded-lg border-border bg-background flex-1 text-base sm:text-sm"
                         autoComplete="tel-national"
                       />
                     </div>
@@ -911,8 +917,9 @@ export default function EnrollmentModal({
                           setField("state", "");
                           setField("city", "");
                         }}
+                        onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                         placeholder="Enter your country"
-                        className="h-10 rounded-lg border-border bg-background"
+                        className="h-10 rounded-lg border-border bg-background text-base sm:text-sm"
                       />
                     )}
                     {errors.country && <p className="text-xs text-destructive">{errors.country}</p>}
@@ -953,7 +960,7 @@ export default function EnrollmentModal({
                             }
                           }}
                         >
-                          <SelectTrigger id="state" className="h-10 rounded-lg border-border bg-background">
+                          <SelectTrigger id="state" className="h-10 rounded-lg border-border bg-background text-base sm:text-sm">
                             <SelectValue
                               placeholder={
                                 values.country
@@ -982,8 +989,9 @@ export default function EnrollmentModal({
                             setField("state", e.target.value);
                             setField("city", "");
                           }}
+                          onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                           placeholder="Enter your state or province"
-                          className="h-10 rounded-lg border-border bg-background"
+                          className="h-10 rounded-lg border-border bg-background text-base sm:text-sm"
                         />
                       )}
                       {errors.state && <p className="text-xs text-destructive">{errors.state}</p>}
@@ -999,8 +1007,9 @@ export default function EnrollmentModal({
                       id="city"
                       value={values.city}
                       onChange={(e) => setField("city", e.target.value)}
+                      onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                       placeholder={cityField.placeholder ?? "Enter your city"}
-                      className="h-10 rounded-lg border-border bg-background"
+                      className="h-10 rounded-lg border-border bg-background text-base sm:text-sm"
                     />
                     {errors.city && <p className="text-xs text-destructive">{errors.city}</p>}
                   </div>
@@ -1018,8 +1027,9 @@ export default function EnrollmentModal({
                         id="notes"
                         value={values.notes}
                         onChange={(e) => setField("notes", e.target.value)}
+                        onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
                         placeholder={notesField.placeholder ?? "Let us know..."}
-                        className="rounded-lg min-h-[80px] border-border bg-background text-sm"
+                        className="rounded-lg min-h-[80px] border-border bg-background text-base sm:text-sm"
                       />
                       {errors.notes && <p className="text-xs text-destructive">{errors.notes}</p>}
                     </div>

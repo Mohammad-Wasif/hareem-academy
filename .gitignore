@@ -4,6 +4,7 @@
 dist
 tmp
 out-tsc
+unused/
 *.tsbuildinfo
 .expo
 .expo-shared
