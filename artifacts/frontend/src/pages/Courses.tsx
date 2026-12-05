@@ -14,7 +14,6 @@ import {
   TrendingUp,
   MessageCircle,
 } from "lucide-react";
-import EnrollmentModal from "@/components/EnrollmentModal";
 import { useWhatsApp } from "@/hooks/use-whatsapp";
 import { FaWhatsapp } from "react-icons/fa";
 import PremiumImage from "@/components/PremiumImage";
@@ -82,7 +81,7 @@ export default function Courses() {
         {/* Hero Section */}
         <section className="text-center max-w-2xl mx-auto space-y-3 pt-2">
           <span className="inline-block text-[11px] font-bold tracking-widest uppercase text-[#00450d] bg-[#00450d]/5 px-3 py-0.5 rounded-full border border-[#00450d]/10 font-sans">
-            Hareem Academy
+            Our Courses
           </span>
           <h1 className="font-serif font-bold text-2xl sm:text-3xl md:text-4xl text-[#00450d] leading-tight">
             Find the right course for you.
@@ -103,31 +102,28 @@ export default function Courses() {
             <div className="flex flex-wrap items-center gap-1.5 bg-white p-1 rounded-xl shadow-xs border border-gray-200/80 max-w-full">
               <button
                 onClick={() => setFilter("all")}
-                className={`px-3.5 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all cursor-pointer ${
-                  filter === "all"
-                    ? "bg-[#fed65b] text-[#745c00] shadow-xs"
-                    : "text-[#41493e] hover:bg-gray-100"
-                }`}
+                className={`px-3.5 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all cursor-pointer ${filter === "all"
+                  ? "bg-[#fed65b] text-[#745c00] shadow-xs"
+                  : "text-[#41493e] hover:bg-gray-100"
+                  }`}
               >
                 All Courses
               </button>
               <button
                 onClick={() => setFilter("urdu")}
-                className={`px-3.5 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all cursor-pointer ${
-                  filter === "urdu"
-                    ? "bg-[#fed65b] text-[#745c00] shadow-xs"
-                    : "text-[#41493e] hover:bg-gray-100"
-                }`}
+                className={`px-3.5 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all cursor-pointer ${filter === "urdu"
+                  ? "bg-[#fed65b] text-[#745c00] shadow-xs"
+                  : "text-[#41493e] hover:bg-gray-100"
+                  }`}
               >
                 Urdu Studies
               </button>
               <button
                 onClick={() => setFilter("arabic")}
-                className={`px-3.5 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all cursor-pointer ${
-                  filter === "arabic"
-                    ? "bg-[#fed65b] text-[#745c00] shadow-xs"
-                    : "text-[#41493e] hover:bg-gray-100"
-                }`}
+                className={`px-3.5 py-1.5 rounded-lg font-sans text-xs font-semibold transition-all cursor-pointer ${filter === "arabic"
+                  ? "bg-[#fed65b] text-[#745c00] shadow-xs"
+                  : "text-[#41493e] hover:bg-gray-100"
+                  }`}
               >
                 Arabic Studies
               </button>
@@ -140,25 +136,20 @@ export default function Courses() {
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="bg-[#003527] rounded-t-[44px] rounded-b-2xl overflow-hidden border border-[#003527] shadow-[0_4px_20px_rgba(0,53,39,0.12)] animate-pulse flex flex-col justify-between h-[420px]"
+                  className="bg-white rounded-3xl overflow-hidden border border-[#003527]/30 shadow-[0_4px_20px_rgba(0,53,39,0.06)] animate-pulse flex flex-col justify-between h-[420px]"
                 >
                   <div>
-                    <div className="h-44 bg-[#00281d]" />
+                    <div className="h-44 bg-gray-200" />
                     <div className="p-5 space-y-3">
-                      <div className="h-3 w-24 bg-white/20 rounded" />
-                      <div className="h-5 w-44 bg-white/20 rounded" />
-                      <div className="h-3 w-full bg-white/10 rounded" />
-                      <div className="h-3 w-3/4 bg-white/10 rounded" />
-                      <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-white/10">
-                        <div className="h-12 bg-white/10 rounded-xl" />
-                        <div className="h-12 bg-white/10 rounded-xl" />
-                      </div>
+                      <div className="h-3 w-24 bg-gray-200 rounded" />
+                      <div className="h-5 w-44 bg-gray-200 rounded" />
+                      <div className="h-3 w-full bg-gray-100 rounded" />
+                      <div className="h-3 w-3/4 bg-gray-100 rounded" />
                     </div>
                   </div>
-                  <div className="p-5 pt-0">
-                    <div className="pt-3 border-t border-white/10 flex justify-end">
-                      <div className="h-4 w-20 bg-white/20 rounded" />
-                    </div>
+                  <div className="p-5 pt-2 flex flex-col gap-2.5">
+                    <div className="h-9 w-full bg-gray-100 rounded-xl" />
+                    <div className="h-9 w-full bg-gray-200 rounded-xl" />
                   </div>
                 </div>
               ))}
@@ -170,7 +161,7 @@ export default function Courses() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
               {filteredCourses.map((course: any) => (
-                <CourseCard key={course.id || course.slug} course={course} />
+                <CourseCard key={course.id || course.slug} course={course} variant="courses" />
               ))}
             </div>
           )}
@@ -255,25 +246,20 @@ export default function Courses() {
               Need Guidance?
             </span>
             <h3 className="font-serif font-bold text-lg md:text-xl text-[#00450d]">
-              Not sure which course is right for you?
+              Need Help Choosing a Course?
             </h3>
             <p className="font-sans text-xs text-[#41493e] leading-relaxed max-w-lg">
-              Book a free trial class to meet a qualified female teacher, or chat with our friendly team on WhatsApp to find the ideal batch.
+              Every learner has different goals and learning needs. Tell us about your current level and what you'd like to learn. Our team will help you find the right course.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <EnrollmentModal mode="trial">
-                <button className="bg-[#00450d] text-white px-5 py-2.5 rounded-full font-sans text-xs font-bold shadow-xs hover:bg-[#003527] transition-all cursor-pointer">
-                  Book Your Free Trial
-                </button>
-              </EnrollmentModal>
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#25D366]/10 text-[#128C7E] hover:bg-[#25D366]/20 px-4 py-2.5 rounded-full font-sans text-xs font-bold transition-all border border-[#25D366]/20"
+                className="inline-flex items-center gap-2 bg-[#25D366]/10 text-[#128C7E] hover:bg-[#25D366]/20 px-5 py-2.5 rounded-full font-sans text-xs font-bold transition-all border border-[#25D366]/20"
               >
                 <FaWhatsapp className="w-4 h-4 text-[#25D366]" />
-                Chat on WhatsApp
+                Get Course Guidance
               </a>
             </div>
           </div>

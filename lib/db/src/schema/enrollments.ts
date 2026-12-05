@@ -10,6 +10,7 @@ import {
 export const enrollmentsTable = pgTable("enrollments", {
   id: serial("id").primaryKey(),
   fullName: text("full_name").notNull(),
+  email: text("email"),
   age: integer("age").notNull(),
   whatsappNumber: text("whatsapp_number").notNull(),
   city: text("city").notNull(),

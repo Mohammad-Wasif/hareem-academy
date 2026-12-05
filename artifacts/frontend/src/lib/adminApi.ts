@@ -220,6 +220,7 @@ export type AdminFormFieldInput = Omit<AdminFormField, "id">;
 export type AdminEnrollment = {
   id: number;
   fullName: string;
+  email?: string | null;
   age: number;
   whatsappNumber: string;
   city: string;

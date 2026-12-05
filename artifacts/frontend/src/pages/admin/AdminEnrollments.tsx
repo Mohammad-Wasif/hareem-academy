@@ -48,6 +48,7 @@ export default function AdminEnrollments() {
             <thead className="bg-primary/5">
               <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
                 <th className="px-4 py-3 font-medium">Name</th>
+                <th className="px-4 py-3 font-medium">Email</th>
                 <th className="px-4 py-3 font-medium">Age</th>
                 <th className="px-4 py-3 font-medium">WhatsApp</th>
                 <th className="px-4 py-3 font-medium">Location</th>
@@ -85,6 +86,9 @@ export default function AdminEnrollments() {
                           ))}
                         </div>
                       )}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground text-xs break-all">
+                      {e.email || e.customData?.email || "—"}
                     </td>
                     <td className="px-4 py-3">{e.age}</td>
                     <td className="px-4 py-3">

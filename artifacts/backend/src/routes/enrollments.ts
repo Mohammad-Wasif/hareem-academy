@@ -48,10 +48,13 @@ router.post("/enrollments", enrollmentLimiter, async (req, res) => {
           )
         : {};
 
+    const email = (req.body?.email || customData.email || null) as string | null;
+
     const [row] = await db
       .insert(enrollmentsTable)
       .values({
         fullName: parsed.data.fullName,
+        email: email ?? null,
         age: parsed.data.age,
         whatsappNumber: parsed.data.whatsappNumber,
         city: parsed.data.city,
@@ -65,6 +68,7 @@ router.post("/enrollments", enrollmentLimiter, async (req, res) => {
     return res.status(201).json({
       id: row!.id,
       fullName: row!.fullName,
+      email: row!.email ?? undefined,
       age: row!.age,
       whatsappNumber: row!.whatsappNumber,
       city: row!.city,

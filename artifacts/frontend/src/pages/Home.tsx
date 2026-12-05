@@ -115,8 +115,12 @@ export default function Home() {
   useEffect(() => {
     adminApi.getLandingPage("home")
       .then((data) => {
-        if (data && data.config) {
-          setHomeConfig(data.config);
+        if (data) {
+          setHomeConfig({
+            ...(data.config || {}),
+            title: data.title,
+            metaDescription: data.metaDescription,
+          });
         }
       })
       .catch((err) => {
@@ -155,32 +159,43 @@ export default function Home() {
     }
   };
 
-  const localBusinessSchema = {
+  const educationalOrgSchema = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": "EducationalOrganization",
     "name": "Hareem Academy",
     "image": assets["hero_showcase"] || "https://hareemacademy.com/premium-hero-showcase.webp",
     "telephone": "+91-9315118289",
     "url": "https://hareemacademy.com",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "New Delhi",
-      "addressRegion": "Delhi",
-      "postalCode": "110025",
-      "addressCountry": "IN"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 28.56,
-      "longitude": 77.29
-    },
-    "openingHoursSpecification": {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      "opens": "09:00",
-      "closes": "18:00"
-    },
-    "priceRange": "$$"
+    "sameAs": [
+      "https://www.facebook.com/share/1EnzRmToBK/",
+      "https://instagram.com/hareem_academy_"
+    ],
+    "description": "Structured online Quran, Arabic, and Urdu classes designed exclusively for sisters, taught live by certified female educators.",
+    "educationalCredentialAwarded": "Certificate of Completion",
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Islamic & Language Courses for Sisters",
+      "itemListElement": [
+        {
+          "@type": "Course",
+          "name": "Arabic Foundations Level 1",
+          "description": "Foundational Arabic course covering reading, vocabulary, and Quranic understanding.",
+          "provider": { "@type": "Organization", "name": "Hareem Academy" }
+        },
+        {
+          "@type": "Course",
+          "name": "Intermediate Arabic Level 2",
+          "description": "Advanced grammar, conversational fluency, and deep Quranic analysis.",
+          "provider": { "@type": "Organization", "name": "Hareem Academy" }
+        },
+        {
+          "@type": "Course",
+          "name": "Urdu Essentials Basic",
+          "description": "Learn to read, write, and converse fluently in Urdu from scratch.",
+          "provider": { "@type": "Organization", "name": "Hareem Academy" }
+        }
+      ]
+    }
   };
 
   const faqSchema = {
@@ -299,7 +314,7 @@ export default function Home() {
           "quran reading classes for sisters",
           "hareem academy"
         ]}
-        schema={[organizationSchema, localBusinessSchema, websiteSchema, faqSchema]}
+        schema={[organizationSchema, educationalOrgSchema, websiteSchema, faqSchema]}
       />
 
       {/* 1. HERO */}

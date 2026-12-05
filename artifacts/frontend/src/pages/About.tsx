@@ -166,6 +166,10 @@ export default function About() {
                 <img
                   src="/about-arabic-study.webp"
                   alt="Arabic and Urdu language study by the sunlit window at Hareem Academy"
+                  width="480"
+                  height="360"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -195,6 +199,10 @@ export default function About() {
                   <img
                     src="/about-cozy-desk.webp"
                     alt="A cozy, dedicated online learning space for sisters at Hareem Academy"
+                    width="440"
+                    height="520"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-center"
                   />
                 </div>
@@ -351,6 +359,10 @@ export default function About() {
                     <img
                       src={logoSrc}
                       alt="Hareem Academy"
+                      width="256"
+                      height="256"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover rounded-xl sm:rounded-2xl"
                     />
                   </div>

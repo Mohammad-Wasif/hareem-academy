@@ -10,7 +10,7 @@ import {
   formFieldsTable,
   siteContentTable,
 } from "@workspace/db";
-import { desc, asc, eq, and } from "drizzle-orm";
+import { desc, asc, eq, and, sql } from "drizzle-orm";
 import { requireAdmin } from "../lib/adminAuth";
 import {
   ensureBuiltInEnrollmentFields,
@@ -119,33 +119,48 @@ router.put("/admin/site-content", requireAdmin, async (req, res) => {
 
 router.get("/admin/dashboard", requireAdmin, async (req, res) => {
   try {
-    const [c, e, m, l, t, f] = await Promise.all([
-      db.select().from(coursesTable),
-      db.select().from(enrollmentsTable),
-      db.select().from(contactMessagesTable),
-      db.select().from(leadsTable),
-      db.select().from(testimonialsTable),
-      db.select().from(faqsTable),
+    const [
+      [coursesCount],
+      [enrollmentsCount],
+      [contactsCount],
+      [leadsCount],
+      [testimonialsCount],
+      [faqsCount],
+      recentEnrollments,
+    ] = await Promise.all([
+      db.select({ count: sql<number>`count(*)::int` }).from(coursesTable),
+      db.select({ count: sql<number>`count(*)::int` }).from(enrollmentsTable),
+      db.select({ count: sql<number>`count(*)::int` }).from(contactMessagesTable),
+      db.select({ count: sql<number>`count(*)::int` }).from(leadsTable),
+      db.select({ count: sql<number>`count(*)::int` }).from(testimonialsTable),
+      db.select({ count: sql<number>`count(*)::int` }).from(faqsTable),
+      db
+        .select()
+        .from(enrollmentsTable)
+        .orderBy(desc(enrollmentsTable.createdAt))
+        .limit(5),
     ]);
+
     return res.json({
       counts: {
-        courses: c.length,
-        enrollments: e.length,
-        contacts: m.length,
-        leads: l.length,
-        testimonials: t.length,
-        faqs: f.length,
+        courses: coursesCount?.count ?? 0,
+        enrollments: enrollmentsCount?.count ?? 0,
+        contacts: contactsCount?.count ?? 0,
+        leads: leadsCount?.count ?? 0,
+        testimonials: testimonialsCount?.count ?? 0,
+        faqs: faqsCount?.count ?? 0,
       },
-      recentEnrollments: e
-        .sort((a: any, b: any) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, 5)
-        .map((r: any) => ({
-          id: r.id,
-          fullName: r.fullName,
-          courseSlug: r.courseSlug,
-          city: r.city,
-          createdAt: r.createdAt.toISOString(),
-        })),
+      recentEnrollments: recentEnrollments.map((r: any) => ({
+        id: r.id,
+        fullName: r.fullName,
+        email: r.email ?? undefined,
+        courseSlug: r.courseSlug,
+        city: r.city,
+        createdAt:
+          r.createdAt instanceof Date
+            ? r.createdAt.toISOString()
+            : new Date(r.createdAt).toISOString(),
+      })),
     });
   } catch (err) {
     req.log.error({ err }, "Failed to load dashboard");
@@ -905,7 +920,7 @@ router.put("/admin/settings/:key", requireAdmin, async (req, res) => {
     const key = req.params.key as string;
     const { value } = req.body ?? {};
 
-    if (!value) {
+    if (value === undefined || value === null) {
       return res.status(400).json({ error: "Settings value is required" });
     }
 

@@ -72,7 +72,7 @@ async function generateSitemap() {
       xml += `    <priority>${route.priority}</priority>\n`;
       if (route.path === "") {
         xml += `    <image:image>\n`;
-        xml += `      <image:loc>${baseUrl}/premium-hero-showcase.png</image:loc>\n`;
+        xml += `      <image:loc>${baseUrl}/premium-hero-showcase.webp</image:loc>\n`;
         xml += `      <image:title>Live online Arabic and Quran classes for sisters at Hareem Academy</image:title>\n`;
         xml += `    </image:image>\n`;
       }
@@ -82,7 +82,7 @@ async function generateSitemap() {
     // Dynamic routes (courses)
     for (const course of courses) {
       const isUrdu = course.slug.includes("urdu");
-      const imgName = isUrdu ? "course-urdu.png" : "course-arabic.png";
+      const imgName = isUrdu ? "course-urdu.webp" : "course-arabic.webp";
       const imgTitle = isUrdu ? "Urdu Foundations Course for Sisters" : "Arabic Course for Sisters";
 
       xml += `  <url>\n`;

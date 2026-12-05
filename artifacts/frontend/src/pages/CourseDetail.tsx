@@ -147,8 +147,8 @@ export default function CourseDetail() {
     "timeRequired": `P${course.durationMonths}M`,
     "offers": {
       "@type": "Offer",
-      "price": (course as any).feeAmount || "0",
-      "priceCurrency": (course as any).feeCurrency || "INR",
+      "price": String(course.feeMonthly || (isIntermediate ? 1200 : 1000)),
+      "priceCurrency": course.currency || "INR",
       "category": "Education",
       "availability": (course as any).enrollmentStatus === "closed" ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
       "url": `https://hareemacademy.com/courses/${course.slug}`

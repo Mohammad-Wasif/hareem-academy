@@ -23,7 +23,8 @@ import { useCreateEnrollment, useListCourses } from "@workspace/api-client-react
 import { FaWhatsapp } from "react-icons/fa";
 import { CheckCircle2 } from "lucide-react";
 import { useWhatsApp } from "@/hooks/use-whatsapp";
-import { ALL_COUNTRIES, CALLING_CODES, getStatesByCountry, getPhoneRule } from "@/lib/countries";
+import { ALL_COUNTRIES, getStatesByCountry, validatePhoneForCountry } from "@/lib/countries";
+import { WhatsAppNumberInput } from "@/components/WhatsAppNumberInput";
 
 type FormFieldType = "text" | "email" | "tel" | "number" | "textarea" | "select";
 type PublicFormField = {
@@ -90,6 +91,7 @@ export default function EnrollmentModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { whatsappUrl } = useWhatsApp();
   const [countryCode, setCountryCode] = useState("+91");
+  const [countryIso, setCountryIso] = useState("IN");
   const [phoneDigits, setPhoneDigits] = useState("");
   const [manualCountry, setManualCountry] = useState(false);
   const [manualState, setManualState] = useState(false);
@@ -142,18 +144,6 @@ export default function EnrollmentModal({
   const availableStates = useMemo(() => {
     return getStatesByCountry(values.country);
   }, [values.country]);
-
-  // Active phone rule based on selected country or calling code
-  const activePhoneRule = useMemo(() => {
-    // Try matching by values.country ISO code first
-    const countryObj = ALL_COUNTRIES.find(
-      (c) => c.name.toLowerCase() === (values.country || "").toLowerCase(),
-    );
-    if (countryObj) {
-      return getPhoneRule(countryObj.isoCode);
-    }
-    return getPhoneRule(countryCode);
-  }, [values.country, countryCode]);
 
   // Dynamic level options based on the selected course
   const levelConfig = useMemo(() => {
@@ -244,7 +234,7 @@ export default function EnrollmentModal({
 
   function validateStep(currentStep: number): boolean {
     const next: Record<string, string> = {};
-    
+
     if (currentStep === 1) {
       if (!values.courseSlug) next.courseSlug = "Choose a course";
       const ageNum = Number(values.age);
@@ -257,7 +247,7 @@ export default function EnrollmentModal({
         next.currentLevel = "Please select your current level";
       }
     }
-    
+
     if (currentStep === 2) {
       if (nameField.visible && nameField.required && !values.fullName.trim()) {
         next.fullName = "Please enter your full name";
@@ -267,20 +257,12 @@ export default function EnrollmentModal({
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
         next.email = "Please enter a valid email address";
       }
-      if (!phoneDigits.trim()) {
-        next.whatsappNumber = "WhatsApp number is required";
-      } else {
-        const len = phoneDigits.trim().length;
-        if (activePhoneRule.exact) {
-          if (len !== activePhoneRule.exact) {
-            next.whatsappNumber = `Please enter exactly ${activePhoneRule.exact} digits for this country (e.g. ${activePhoneRule.example})`;
-          }
-        } else if (len < activePhoneRule.min || len > activePhoneRule.max) {
-          next.whatsappNumber = `Please enter ${activePhoneRule.min} to ${activePhoneRule.max} digits (e.g. ${activePhoneRule.example})`;
-        }
+      const phoneError = validatePhoneForCountry(countryIso, phoneDigits);
+      if (phoneError) {
+        next.whatsappNumber = phoneError;
       }
     }
-    
+
     if (currentStep === 3) {
       if (countryField.visible && !values.country.trim()) {
         next.country = "Country is required";
@@ -320,7 +302,7 @@ export default function EnrollmentModal({
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!validateStep(3)) return;
-    const fullWhatsappNumber = `${countryCode} ${phoneDigits.trim()}`;
+    const fullWhatsappNumber = `${countryCode} ${phoneDigits.replace(/\D/g, "")}`;
     const customData: Record<string, string> = {};
     for (const f of customFields) {
       const v = values[f.fieldKey] ?? "";
@@ -572,22 +554,20 @@ export default function EnrollmentModal({
               {[1, 2, 3].map((s) => (
                 <div key={s} className="flex items-center gap-2">
                   <div
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold font-sans transition-colors ${
-                      step === s
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold font-sans transition-colors ${step === s
                         ? "bg-primary text-primary-foreground shadow-xs"
                         : step > s
                           ? "bg-primary/20 text-primary"
                           : "bg-muted text-muted-foreground"
-                    }`}
+                      }`}
                   >
                     {step > s ? "✓" : s}
                   </div>
                   <span
-                    className={`text-xs font-sans ${
-                      step === s
+                    className={`text-xs font-sans ${step === s
                         ? "font-bold text-foreground"
                         : "text-muted-foreground"
-                    }`}
+                      }`}
                   >
                     {s === 1 ? "Course" : s === 2 ? "Your Info" : "Details"}
                   </span>
@@ -668,18 +648,16 @@ export default function EnrollmentModal({
                               onClick={() => setField("currentLevel", opt)}
                               role="radio"
                               aria-checked={isSelected}
-                              className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-sans transition-all flex items-center gap-3 cursor-pointer ${
-                                isSelected
+                              className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-sans transition-all flex items-center gap-3 cursor-pointer ${isSelected
                                   ? "bg-primary/10 border-primary text-primary font-semibold shadow-xs"
                                   : "bg-background border-border hover:border-primary/40 hover:bg-muted/30 text-foreground"
-                              }`}
+                                }`}
                             >
                               <span
-                                className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all ${
-                                  isSelected
+                                className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all ${isSelected
                                     ? "border-primary bg-primary text-primary-foreground"
                                     : "border-muted-foreground/40 bg-background"
-                                }`}
+                                  }`}
                               >
                                 {isSelected && (
                                   <span className="w-1.5 h-1.5 rounded-full bg-white" />
@@ -695,7 +673,7 @@ export default function EnrollmentModal({
                       )}
                     </div>
                   )}
-                  
+
                   {/* Step Actions */}
                   <div className="pt-2">
                     <Button onClick={handleNext} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-10 rounded-full font-sans font-semibold text-sm">
@@ -748,85 +726,31 @@ export default function EnrollmentModal({
                     <Label htmlFor="whatsappNumber" className="font-semibold text-xs text-primary">
                       {whatsappField.label} <span className="text-destructive">*</span>
                     </Label>
-                    <div className="flex gap-2">
-                      <Select
-                        value={countryCode}
-                        onValueChange={(val) => {
-                          setCountryCode(val);
-                          const matchedCountry = ALL_COUNTRIES.find((c) => c.code === val);
-                          if (matchedCountry) {
-                            setField("country", matchedCountry.name);
-                          }
-                          // Clear previous phone errors so the user sees the new format hint
-                          setErrors((e) => {
-                            const { whatsappNumber, ...rest } = e;
-                            return rest;
-                          });
-                        }}
-                      >
-                        <SelectTrigger className="w-[125px] sm:w-[135px] shrink-0 h-10 rounded-lg border-border bg-background px-2 font-sans text-xs">
-                          <SelectValue placeholder="Code" />
-                        </SelectTrigger>
-                        <SelectContent className="max-h-60">
-                          {CALLING_CODES.map((c) => (
-                            <SelectItem key={`${c.isoCode}-${c.code}`} value={c.code}>
-                              <span className="flex items-center gap-1.5 text-xs">
-                                <span>{c.flag}</span>
-                                <span className="font-mono font-semibold">{c.code}</span>
-                                <span className="text-muted-foreground text-[10px] truncate max-w-[70px]">
-                                  ({c.countryName})
-                                </span>
-                              </span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Input
-                        id="whatsappNumber"
-                        type="tel"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        maxLength={activePhoneRule.max}
-                        value={phoneDigits}
-                        onChange={(e) => {
-                          const digits = e.target.value.replace(/\D/g, "");
-                          // Limit to country max digits
-                          const trimmedDigits = digits.slice(0, activePhoneRule.max);
-                          setPhoneDigits(trimmedDigits);
-                          setField("whatsappNumber", trimmedDigits);
-                        }}
-                        onKeyDown={(e) => {
-                          if (
-                            [
-                              "Backspace",
-                              "Delete",
-                              "Tab",
-                              "Escape",
-                              "Enter",
-                              "ArrowLeft",
-                              "ArrowRight",
-                              "ArrowUp",
-                              "ArrowDown",
-                            ].includes(e.key) ||
-                            e.ctrlKey === true ||
-                            e.metaKey === true
-                          ) {
-                            return;
-                          }
-                          if (!/^\d$/.test(e.key)) {
-                            e.preventDefault();
-                          }
-                        }}
-                        placeholder={
-                          activePhoneRule.exact
-                            ? `e.g. ${activePhoneRule.example}`
-                            : `e.g. ${activePhoneRule.min}-${activePhoneRule.max} digits`
+                    <WhatsAppNumberInput
+                      id="whatsappNumber"
+                      countryCode={countryCode}
+                      onCountryCodeChange={(val, iso) => {
+                        setCountryCode(val);
+                        if (iso) setCountryIso(iso);
+                        const matchedCountry = ALL_COUNTRIES.find((c) =>
+                          iso ? c.isoCode === iso : c.code === val,
+                        );
+                        if (matchedCountry) {
+                          setField("country", matchedCountry.name);
                         }
-                        onFocus={(e) => e.target.scrollIntoView({ behavior: "smooth", block: "center" })}
-                        className="h-10 rounded-lg border-border bg-background flex-1 text-base sm:text-sm"
-                        autoComplete="tel-national"
-                      />
-                    </div>
+                        setErrors((e) => {
+                          const { whatsappNumber, ...rest } = e;
+                          return rest;
+                        });
+                      }}
+                      phoneDigits={phoneDigits}
+                      onPhoneDigitsChange={(formatted) => {
+                        setPhoneDigits(formatted);
+                        setField("whatsappNumber", formatted.replace(/\D/g, ""));
+                      }}
+                      triggerClassName="w-[125px] sm:w-[135px] shrink-0 h-10 rounded-lg border-border bg-background px-2 font-sans text-xs"
+                      inputClassName="h-10 rounded-lg border-border bg-background flex-1 text-base sm:text-sm"
+                    />
                     <p className="text-[11px] text-muted-foreground leading-normal">
                       We'll use WhatsApp to confirm your trial class.
                     </p>

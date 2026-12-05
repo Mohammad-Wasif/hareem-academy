@@ -189,10 +189,10 @@ export default function Faqs() {
                   value={`item-${faq.id || index}`}
                   className="bg-white rounded-2xl shadow-[0_4px_16px_rgba(0,53,39,0.03)] border border-gray-200/70 overflow-hidden transition-all duration-200"
                 >
-                  <AccordionTrigger className="w-full flex justify-between items-center p-4 sm:p-5 text-left font-serif font-semibold text-base sm:text-lg text-[#00450d] hover:no-underline cursor-pointer">
+                  <AccordionTrigger className="w-full flex justify-between items-center p-4 sm:p-5 text-left font-serif font-semibold text-base sm:text-lg bg-[#003527] text-white [&>svg]:text-white hover:no-underline cursor-pointer">
                     <span>{faq.question}</span>
                   </AccordionTrigger>
-                  <AccordionContent className="bg-[#003527] text-white p-4 sm:p-5 text-xs sm:text-sm leading-relaxed border-t border-[#003527] whitespace-pre-line text-justify [text-align-last:left]">
+                  <AccordionContent className="bg-white text-[#00450d] p-4 sm:p-5 text-xs sm:text-sm leading-relaxed border-t border-gray-200/70 whitespace-pre-line text-justify [text-align-last:left]">
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>

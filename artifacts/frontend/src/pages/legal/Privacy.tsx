@@ -22,11 +22,7 @@ import { FaWhatsapp } from "react-icons/fa";
 
 export default function Privacy() {
   const { whatsappNumber, whatsappUrl } = useWhatsApp();
-  const lastUpdated = new Date().toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  const lastUpdated = "September 15, 2026";
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",

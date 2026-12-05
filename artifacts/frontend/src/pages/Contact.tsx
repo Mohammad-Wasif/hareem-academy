@@ -3,15 +3,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useCreateContactMessage, useListCourses } from "@workspace/api-client-react";
-import { Mail, Clock, Send, Headset, CheckCircle2, GraduationCap } from "lucide-react";
+import { Clock, Send, Headset, CheckCircle2, GraduationCap } from "lucide-react";
 import { FaWhatsapp, FaInstagram, FaFacebook } from "react-icons/fa";
 import { useWhatsApp } from "@/hooks/use-whatsapp";
 import { SEO } from "@/components/SEO";
+import { WhatsAppNumberInput } from "@/components/WhatsAppNumberInput";
+import { validatePhoneForCountry } from "@/lib/countries";
 
 const contactFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
-  whatsappNumber: z.string().min(7, "Please enter a valid WhatsApp number"),
+  whatsappNumber: z.string().optional(),
   subject: z.string().default("New Course Enrollment"),
   course: z.string().optional(),
   message: z.string().min(5, "Message must be at least 5 characters"),
@@ -23,7 +25,10 @@ export default function Contact() {
   const createContact = useCreateContactMessage();
   const { data: courses = [] } = useListCourses();
   const [isSuccess, setIsSuccess] = useState(false);
-  const { whatsappNumber, whatsappUrl } = useWhatsApp();
+  const [countryCode, setCountryCode] = useState("+91");
+  const [countryIso, setCountryIso] = useState("IN");
+  const [phoneDigits, setPhoneDigits] = useState("");
+  const { whatsappUrl } = useWhatsApp();
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -62,6 +67,8 @@ export default function Contact() {
     register,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
@@ -76,6 +83,13 @@ export default function Contact() {
   });
 
   const onSubmit = (data: ContactFormData) => {
+    const phoneError = validatePhoneForCountry(countryIso, phoneDigits);
+    if (phoneError) {
+      setError("whatsappNumber", { type: "manual", message: phoneError });
+      return;
+    }
+
+    const fullWhatsappNumber = `${countryCode} ${phoneDigits.replace(/\D/g, "")}`;
     const coursePart = data.course?.trim();
     const finalSubject = coursePart
       ? `${data.subject || "Inquiry"} [Course: ${coursePart}]`
@@ -90,7 +104,7 @@ export default function Contact() {
         data: {
           fullName: data.fullName,
           email: data.email ? data.email : undefined,
-          whatsappNumber: data.whatsappNumber ? data.whatsappNumber : undefined,
+          whatsappNumber: fullWhatsappNumber,
           subject: finalSubject,
           message: finalMessage,
         },
@@ -167,7 +181,7 @@ export default function Contact() {
             We're here. We listen. No judgment.
           </h1>
           <p className="font-sans text-xs md:text-sm text-[#41493e] leading-relaxed">
-            Whether you're nervous to start, unsure which course fits, or just want to ask a sister — message us. We reply on WhatsApp within minutes.
+            Whether you're nervous to start, unsure which course fits, or just want to ask something — message us. We reply on WhatsApp within minutes.
           </p>
         </section>
 
@@ -193,15 +207,6 @@ export default function Contact() {
               </p>
 
               <div className="space-y-2.5 pt-1 font-sans text-xs md:text-sm font-semibold">
-                <a
-                  href="mailto:hareem.educational.academy@gmail.com"
-                  className="flex items-center gap-2 text-[#00450d] hover:text-[#007165] transition-colors whitespace-nowrap overflow-hidden text-ellipsis"
-                  title="hareem.educational.academy@gmail.com"
-                >
-                  <Mail className="w-4 h-4 text-[#00450d] flex-shrink-0" />
-                  <span className="truncate">hareem.educational.academy@gmail.com</span>
-                </a>
-
                 <div className="pt-1">
                   <a
                     href={whatsappUrl}
@@ -210,7 +215,7 @@ export default function Contact() {
                     className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs md:text-sm shadow-md shadow-[#25D366]/20 hover:shadow-lg transition-all hover:-translate-y-0.5 cursor-pointer w-full sm:w-auto text-center"
                   >
                     <FaWhatsapp className="w-4 h-4 text-white shrink-0" />
-                    <span>Chat on WhatsApp ({whatsappNumber})</span>
+                    <span>Chat on WhatsApp</span>
                   </a>
                 </div>
               </div>
@@ -231,11 +236,11 @@ export default function Contact() {
                 <ul className="space-y-2 font-sans text-xs text-[#41493e]">
                   <li className="flex flex-col sm:flex-row sm:justify-between sm:items-center border-b border-gray-200/80 pb-1.5 gap-0.5 sm:gap-2">
                     <span className="font-medium text-[#41493e]">Mon - Fri:</span>
-                    <span className="font-bold text-[#00450d]">9:00 AM - 6:00 PM (IST)</span>
+                    <span className="font-bold text-[#00450d]">10:00 AM - 10:00 PM (IST)</span>
                   </li>
                   <li className="flex flex-col sm:flex-row sm:justify-between sm:items-center border-b border-gray-200/80 pb-1.5 gap-0.5 sm:gap-2">
                     <span className="font-medium text-[#41493e]">Saturday:</span>
-                    <span className="font-bold text-[#00450d]">10:00 AM - 2:00 PM (IST)</span>
+                    <span className="font-bold text-[#00450d]">12:00 PM - 4:00 PM (IST)</span>
                   </li>
                   <li className="flex flex-col sm:flex-row sm:justify-between sm:items-center text-gray-400 gap-0.5 sm:gap-2">
                     <span>Sunday:</span>
@@ -253,170 +258,181 @@ export default function Contact() {
           <div className="md:col-span-7 flex flex-col gap-6">
             <div className="bg-white rounded-2xl p-4 sm:p-6 md:p-10 shadow-[0_8px_32px_-8px_rgba(0,53,39,0.06)] border border-gray-200/80 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-[radial-gradient(#e0e3e5_1px,transparent_1px)] [background-size:20px_20px] opacity-50 rounded-bl-full pointer-events-none" />
-              
+
               <h2 className="font-serif font-bold text-xl md:text-2xl text-[#00450d] mb-6 relative z-10">
                 Send us a Message
               </h2>
 
               {isSuccess ? (
-              <div className="text-center py-12 space-y-5 relative z-10">
-                <div className="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto shadow-xs">
-                  <CheckCircle2 className="w-7 h-7" />
+                <div className="text-center py-12 space-y-5 relative z-10">
+                  <div className="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto shadow-xs">
+                    <CheckCircle2 className="w-7 h-7" />
+                  </div>
+                  <h3 className="font-serif font-bold text-xl text-[#00450d]">
+                    Message Sent Successfully!
+                  </h3>
+                  <p className="font-sans text-xs md:text-sm text-[#41493e] max-w-md mx-auto leading-relaxed">
+                    Thank you for reaching out. Our team will contact you shortly, in shaa Allah.
+                  </p>
+                  <button
+                    onClick={() => {
+                      reset();
+                      setCountryCode("+91");
+                      setCountryIso("IN");
+                      setPhoneDigits("");
+                      setIsSuccess(false);
+                    }}
+                    className="font-sans font-bold text-xs bg-[#00450d] text-white px-7 py-3 rounded-xl hover:bg-[#00450d]/90 transition-all cursor-pointer"
+                  >
+                    Send Another Message
+                  </button>
                 </div>
-                <h3 className="font-serif font-bold text-xl text-[#00450d]">
-                  Message Sent Successfully!
-                </h3>
-                <p className="font-sans text-xs md:text-sm text-[#41493e] max-w-md mx-auto leading-relaxed">
-                  Thank you for reaching out. Our team will contact you shortly, in shaa Allah.
-                </p>
-                <button
-                  onClick={() => {
-                    reset();
-                    setIsSuccess(false);
-                  }}
-                  className="font-sans font-bold text-xs bg-[#00450d] text-white px-7 py-3 rounded-xl hover:bg-[#00450d]/90 transition-all cursor-pointer"
-                >
-                  Send Another Message
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 relative z-10">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {/* Name Field */}
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 relative z-10">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    {/* Name Field */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="fullName">
+                        Full Name *
+                      </label>
+                      <input
+                        id="fullName"
+                        {...register("fullName")}
+                        placeholder="e.g. Aisha"
+                        className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all"
+                      />
+                      {errors.fullName && (
+                        <span className="text-[11px] text-red-500">{errors.fullName.message as string}</span>
+                      )}
+                    </div>
+
+                    {/* Email Field */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="email">
+                        Email Address
+                      </label>
+                      <input
+                        id="email"
+                        type="email"
+                        {...register("email")}
+                        placeholder="you@example.com"
+                        className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all"
+                      />
+                    </div>
+                  </div>
+
+                  {/* WhatsApp Number Field */}
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="fullName">
-                      Full Name *
+                    <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="whatsappNumber">
+                      WhatsApp Number *
                     </label>
-                    <input
-                      id="fullName"
-                      {...register("fullName")}
-                      placeholder="e.g. Sister Aisha"
-                      className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all"
+                    <WhatsAppNumberInput
+                      id="whatsappNumber"
+                      countryCode={countryCode}
+                      onCountryCodeChange={(code, iso) => {
+                        setCountryCode(code);
+                        if (iso) setCountryIso(iso);
+                        clearErrors("whatsappNumber");
+                      }}
+                      phoneDigits={phoneDigits}
+                      onPhoneDigitsChange={(digits) => {
+                        setPhoneDigits(digits);
+                        if (errors.whatsappNumber) clearErrors("whatsappNumber");
+                      }}
                     />
-                    {errors.fullName && (
-                      <span className="text-[11px] text-red-500">{errors.fullName.message as string}</span>
+                    {errors.whatsappNumber && (
+                      <span className="text-[11px] text-red-500">{errors.whatsappNumber.message as string}</span>
                     )}
                   </div>
 
-                  {/* Email Field */}
+                  {/* Subject Field */}
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="email">
-                      Email Address
+                    <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="subject">
+                      Subject / Inquiry Category *
                     </label>
-                    <input
-                      id="email"
-                      type="email"
-                      {...register("email")}
-                      placeholder="you@example.com"
-                      className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all"
-                    />
+                    <select
+                      id="subject"
+                      {...register("subject")}
+                      className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all cursor-pointer"
+                    >
+                      <option value="New Course Enrollment">New Course Enrollment</option>
+                      <option value="Enrolled Student / Batch Query">Enrolled Student / Batch Query</option>
+                      <option value="Class Timings & Schedule">Class Timings & Schedule</option>
+                      <option value="Fee & Payment Inquiry">Fee & Payment Inquiry</option>
+                      <option value="Course & Curriculum Details">Course & Curriculum Details</option>
+                      <option value="General Feedback">General Feedback</option>
+                      <option value="Other Inquiry">Other Inquiry</option>
+                    </select>
                   </div>
-                </div>
 
-                {/* WhatsApp Number Field */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="whatsappNumber">
-                    WhatsApp Number *
-                  </label>
-                  <input
-                    id="whatsappNumber"
-                    {...register("whatsappNumber")}
-                    placeholder="+91 9315..."
-                    className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all"
-                  />
-                  {errors.whatsappNumber && (
-                    <span className="text-[11px] text-red-500">{errors.whatsappNumber.message as string}</span>
-                  )}
-                </div>
+                  {/* Course Selection Menu */}
+                  <div className="flex flex-col gap-1.5">
+                    <label className="font-sans text-xs font-bold text-[#41493e] flex items-center gap-1.5" htmlFor="course">
+                      <GraduationCap className="w-4 h-4 text-[#007165]" />
+                      <span>Select Course</span>
+                      <span className="text-[10px] font-normal text-gray-400">(Optional)</span>
+                    </label>
+                    <select
+                      id="course"
+                      {...register("course")}
+                      className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all cursor-pointer"
+                    >
+                      <option value="">-- Select Course (Optional) --</option>
+                      {courses && courses.length > 0 ? (
+                        courses.map((c) => (
+                          <option key={c.slug} value={c.title}>
+                            {c.title}
+                          </option>
+                        ))
+                      ) : (
+                        <>
+                          <option value="Urdu Language (Complete Beginners)">Urdu Language (Complete Beginners)</option>
+                          <option value="Arabic Grammar & Morphology">Arabic Grammar & Morphology</option>
+                          <option value="Quranic Arabic & Translation">Quranic Arabic & Translation</option>
+                          <option value="Spoken & Conversational Arabic">Spoken & Conversational Arabic</option>
+                          <option value="Quran Tajweed & Recitation">Quran Tajweed & Recitation</option>
+                        </>
+                      )}
+                      <option value="Other / General Course Query">Other / General Course Query</option>
+                    </select>
+                  </div>
 
-                {/* Subject Field */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="subject">
-                    Subject / Inquiry Category *
-                  </label>
-                  <select
-                    id="subject"
-                    {...register("subject")}
-                    className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all cursor-pointer"
-                  >
-                    <option value="New Course Enrollment">New Course Enrollment</option>
-                    <option value="Enrolled Student / Batch Query">Enrolled Student / Batch Query</option>
-                    <option value="Class Timings & Schedule">Class Timings & Schedule</option>
-                    <option value="Fee & Payment Inquiry">Fee & Payment Inquiry</option>
-                    <option value="Course & Curriculum Details">Course & Curriculum Details</option>
-                    <option value="General Feedback">General Feedback</option>
-                    <option value="Other Inquiry">Other Inquiry</option>
-                  </select>
-                </div>
-
-                {/* Course Selection Menu */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="font-sans text-xs font-bold text-[#41493e] flex items-center gap-1.5" htmlFor="course">
-                    <GraduationCap className="w-4 h-4 text-[#007165]" />
-                    <span>Select Course</span>
-                    <span className="text-[10px] font-normal text-gray-400">(Optional)</span>
-                  </label>
-                  <select
-                    id="course"
-                    {...register("course")}
-                    className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all cursor-pointer"
-                  >
-                    <option value="">-- Select Course (Optional) --</option>
-                    {courses && courses.length > 0 ? (
-                      courses.map((c) => (
-                        <option key={c.slug} value={c.title}>
-                          {c.title}
-                        </option>
-                      ))
-                    ) : (
-                      <>
-                        <option value="Urdu Language (Complete Beginners)">Urdu Language (Complete Beginners)</option>
-                        <option value="Arabic Grammar & Morphology">Arabic Grammar & Morphology</option>
-                        <option value="Quranic Arabic & Translation">Quranic Arabic & Translation</option>
-                        <option value="Spoken & Conversational Arabic">Spoken & Conversational Arabic</option>
-                        <option value="Quran Tajweed & Recitation">Quran Tajweed & Recitation</option>
-                      </>
+                  {/* Message Field */}
+                  <div className="flex flex-col gap-1.5">
+                    <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="message">
+                      Your Message *
+                    </label>
+                    <textarea
+                      id="message"
+                      rows={4}
+                      {...register("message")}
+                      placeholder="How can we help you today?"
+                      className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all resize-y"
+                    />
+                    {errors.message && (
+                      <span className="text-[11px] text-red-500">{errors.message.message as string}</span>
                     )}
-                    <option value="Other / General Course Query">Other / General Course Query</option>
-                  </select>
-                </div>
+                  </div>
 
-                {/* Message Field */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="font-sans text-xs font-bold text-[#41493e]" htmlFor="message">
-                    Your Message *
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={4}
-                    {...register("message")}
-                    placeholder="How can we help you today?"
-                    className="bg-[#f8f9fa] border border-gray-300 rounded-xl px-3.5 py-2.5 font-sans text-xs md:text-sm text-[#191c1d] w-full focus:outline-none focus:border-[#007165] focus:ring-2 focus:ring-[#62fae3]/40 transition-all resize-y"
-                  />
-                  {errors.message && (
-                    <span className="text-[11px] text-red-500">{errors.message.message as string}</span>
-                  )}
-                </div>
+                  {/* Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={createContact.isPending}
+                    className="w-full bg-[#00450d] text-white font-sans font-bold text-xs md:text-sm py-3.5 rounded-xl hover:bg-[#00450d]/90 transition-all shadow-md shadow-[#00450d]/10 flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
+                  >
+                    <span>{createContact.isPending ? "Sending..." : "Send Message"}</span>
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
 
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={createContact.isPending}
-                  className="w-full bg-[#00450d] text-white font-sans font-bold text-xs md:text-sm py-3.5 rounded-xl hover:bg-[#00450d]/90 transition-all shadow-md shadow-[#00450d]/10 flex justify-center items-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  <span>{createContact.isPending ? "Sending..." : "Send Message"}</span>
-                  <Send className="w-3.5 h-3.5" />
-                </button>
-
-                <p className="text-center font-sans text-[11px] text-gray-500 mt-3">
-                  By sending a message, you agree to our{" "}
-                  <a href="/privacy" className="text-[#00450d] hover:underline font-semibold">
-                    Privacy Policy
-                  </a>
-                  .
-                </p>
-              </form>
-            )}
+                  <p className="text-center font-sans text-[11px] text-gray-500 mt-3">
+                    By sending a message, you agree to our{" "}
+                    <a href="/privacy" className="text-[#00450d] hover:underline font-semibold">
+                      Privacy Policy
+                    </a>
+                    .
+                  </p>
+                </form>
+              )}
             </div>
 
             {/* Social Links (Mobile only - after Send us a Message) */}

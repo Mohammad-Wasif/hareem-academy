@@ -4,6 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import session from "express-session";
 import pinoHttp from "pino-http";
+import zlib from "node:zlib";
 import router from "./routes";
 import { logger } from "./lib/logger";
 
@@ -104,10 +105,38 @@ app.use(
   }),
 );
 
+// Native Gzip response compression for responses > 1KB
+app.use((req, res, next) => {
+  const acceptEncoding = (req.headers["accept-encoding"] as string) || "";
+  if (!acceptEncoding.includes("gzip")) {
+    return next();
+  }
+
+  const originalSend = res.send;
+  res.send = function (body: any): any {
+    if (typeof body === "string" || Buffer.isBuffer(body)) {
+      const buffer = Buffer.isBuffer(body) ? body : Buffer.from(body);
+      if (buffer.length > 1024 && !res.getHeader("Content-Encoding")) {
+        const compressed = zlib.gzipSync(buffer);
+        res.setHeader("Content-Encoding", "gzip");
+        res.removeHeader("Content-Length");
+        return originalSend.call(this, compressed);
+      }
+    }
+    return originalSend.call(this, body);
+  };
+  next();
+});
+
 app.use("/api", (req, res, next) => {
-  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-  res.setHeader("Pragma", "no-cache");
-  res.setHeader("Expires", "0");
+  const isPublicGet = req.method === "GET" && !req.path.startsWith("/admin");
+  if (isPublicGet) {
+    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+  } else {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+  }
   next();
 }, router);
 

@@ -28,6 +28,7 @@ const Faqs = React.lazy(() => import("@/pages/Faqs"));
 const Privacy = React.lazy(() => import("@/pages/legal/Privacy"));
 const Terms = React.lazy(() => import("@/pages/legal/Terms"));
 const Refund = React.lazy(() => import("@/pages/legal/Refund"));
+const LandingPage = React.lazy(() => import("@/pages/LandingPage"));
 
 // Admin Pages (Lazy)
 const AdminLayout = React.lazy(() => import("@/pages/admin/AdminLayout"));
@@ -82,6 +83,8 @@ function PublicRoutes() {
           <Route path="/privacy" component={Privacy} />
           <Route path="/terms" component={Terms} />
           <Route path="/refund" component={Refund} />
+          <Route path="/p/:slug" component={LandingPage} />
+          <Route path="/landing-pages/:slug" component={LandingPage} />
 
           <Route component={NotFound} />
         </Switch>

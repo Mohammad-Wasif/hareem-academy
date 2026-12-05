@@ -16,7 +16,15 @@ export default function Footer() {
         <div className="space-y-5">
           <Link href="/" className="flex items-center gap-3 group">
             <div className="w-13 h-13 md:w-14 md:h-14 rounded-full bg-[#003527] border border-[#ffe088]/30 flex items-center justify-center shrink-0 shadow-md overflow-hidden p-0">
-              <img src={logoSrc} alt="Hareem Academy" className="w-full h-full object-cover" />
+              <img
+                src={logoSrc}
+                alt="Hareem Academy"
+                width="56"
+                height="56"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
             </div>
             <span className="font-serif font-bold text-xl md:text-2xl text-[#ffe088] group-hover:text-white transition-colors tracking-normal">
               Hareem Academy
@@ -39,7 +47,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="font-serif font-bold text-base md:text-lg text-[#ffe088] mb-5">Quick Links</h4>
+          <h3 className="font-serif font-bold text-base md:text-lg text-[#ffe088] mb-5">Quick Links</h3>
           <ul className="space-y-3 font-sans text-xs md:text-sm">
             <li><Link href="/about" className="text-[#d0e5d8] hover:text-[#ffe088] transition-colors">About Us</Link></li>
             <li><Link href="/courses" className="text-[#d0e5d8] hover:text-[#ffe088] transition-colors">Our Courses</Link></li>
@@ -50,7 +58,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="font-serif font-bold text-base md:text-lg text-[#ffe088] mb-5">Legal</h4>
+          <h3 className="font-serif font-bold text-base md:text-lg text-[#ffe088] mb-5">Legal</h3>
           <ul className="space-y-3 font-sans text-xs md:text-sm">
             <li><Link href="/privacy" className="text-[#d0e5d8] hover:text-[#ffe088] transition-colors">Privacy Policy</Link></li>
             <li><Link href="/terms" className="text-[#d0e5d8] hover:text-[#ffe088] transition-colors">Terms of Service</Link></li>
@@ -60,7 +68,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="font-serif font-bold text-base md:text-lg text-[#ffe088] mb-5">Contact Us</h4>
+          <h3 className="font-serif font-bold text-base md:text-lg text-[#ffe088] mb-5">Contact Us</h3>
           <ul className="space-y-3 font-sans text-xs md:text-sm text-[#d0e5d8]">
             <li className="flex items-start gap-2.5">
               <FaWhatsapp className="h-4 w-4 text-[#ffe088] shrink-0 mt-0.5" />

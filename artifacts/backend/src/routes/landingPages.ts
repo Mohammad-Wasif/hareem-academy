@@ -90,7 +90,7 @@ router.put("/admin/landing-pages/:slug", requireAdmin, async (req, res) => {
 });
 
 // DELETE /api/admin/landing-pages/:slug - Admin delete custom page configuration
-router.delete("/api/admin/landing-pages/:slug", requireAdmin, async (req, res) => {
+router.delete("/admin/landing-pages/:slug", requireAdmin, async (req, res) => {
   try {
     const slug = req.params.slug as string;
     const [row] = await db

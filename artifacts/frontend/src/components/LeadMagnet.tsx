@@ -3,7 +3,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Form,
   FormControl,
@@ -15,10 +14,15 @@ import { useCreateLead } from "@workspace/api-client-react";
 import { CreateLeadBody } from "@workspace/api-client-react";
 import { toast } from "sonner";
 import { useWhatsApp } from "@/hooks/use-whatsapp";
+import { WhatsAppNumberInput } from "@/components/WhatsAppNumberInput";
+import { validatePhoneForCountry } from "@/lib/countries";
 
 export default function LeadMagnet() {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [countryCode, setCountryCode] = useState("+91");
+  const [countryIso, setCountryIso] = useState("IN");
+  const [phoneDigits, setPhoneDigits] = useState("");
   const { whatsappUrl } = useWhatsApp();
 
   const createLead = useCreateLead();
@@ -38,7 +42,7 @@ export default function LeadMagnet() {
     const timer = setTimeout(() => {
       setIsOpen(true);
     }, 15000); // 15 seconds
-    
+
     return () => clearTimeout(timer);
   }, []);
 
@@ -48,8 +52,14 @@ export default function LeadMagnet() {
   };
 
   const onSubmit = (data: any) => {
+    const phoneError = validatePhoneForCountry(countryIso, phoneDigits);
+    if (phoneError) {
+      form.setError("whatsappNumber", { type: "manual", message: phoneError });
+      return;
+    }
+
     createLead.mutate(
-      { data },
+      { data: { ...data, whatsappNumber: `${countryCode} ${phoneDigits.replace(/\D/g, "")}` } },
       {
         onSuccess: () => {
           setIsSubmitted(true);
@@ -116,14 +126,29 @@ export default function LeadMagnet() {
                     render={({ field }) => (
                       <FormItem>
                         <FormControl>
-                          <Input placeholder="WhatsApp Number (with code)" {...field} className="bg-background" />
+                          <WhatsAppNumberInput
+                            id="lead-whatsappNumber"
+                            countryCode={countryCode}
+                            onCountryCodeChange={(code, iso) => {
+                              setCountryCode(code);
+                              if (iso) setCountryIso(iso);
+                              form.clearErrors("whatsappNumber");
+                            }}
+                            phoneDigits={phoneDigits}
+                            onPhoneDigitsChange={(digits) => {
+                              setPhoneDigits(digits);
+                              field.onChange(`${countryCode} ${digits.replace(/\D/g, "")}`);
+                            }}
+                            triggerClassName="w-[115px] shrink-0 h-10 rounded-md border-input bg-background px-2 font-sans text-xs"
+                            inputClassName="h-10 rounded-md border-input bg-background flex-1 text-sm"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <Button 
-                    type="submit" 
+                  <Button
+                    type="submit"
                     className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
                     disabled={createLead.isPending}
                   >

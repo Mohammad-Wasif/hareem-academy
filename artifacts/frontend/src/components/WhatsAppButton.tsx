@@ -3,7 +3,9 @@ import { motion } from "framer-motion";
 import { useWhatsApp } from "@/hooks/use-whatsapp";
 
 export default function WhatsAppButton() {
-  const { whatsappUrl } = useWhatsApp();
+  const { whatsappUrl, isEnabled } = useWhatsApp();
+
+  if (isEnabled === false) return null;
 
   return (
     <motion.a

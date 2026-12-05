@@ -7,6 +7,7 @@ interface SEOProps {
   type?: string;
   imageUrl?: string;
   url?: string;
+  canonicalUrl?: string;
   keywords?: string | string[];
   noindex?: boolean;
   schema?: Record<string, any> | Record<string, any>[];
@@ -19,6 +20,7 @@ export function SEO({
   type = "website",
   imageUrl,
   url,
+  canonicalUrl,
   keywords,
   noindex = false,
   schema,
@@ -31,6 +33,7 @@ export function SEO({
 
   // Ensure safely resolved and normalized absolute URL
   const getCanonicalUrl = () => {
+    if (canonicalUrl) return canonicalUrl;
     if (url) {
       return url
         .replace("https://hareem-academy.onrender.com", "https://hareemacademy.com")
@@ -52,6 +55,19 @@ export function SEO({
     ? "noindex, nofollow"
     : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
+  // Standardize multiple schemas into @graph structure
+  const formattedSchema = schema
+    ? Array.isArray(schema)
+      ? {
+          "@context": "https://schema.org",
+          "@graph": schema.map((s) => {
+            const { "@context": _ctx, ...rest } = s;
+            return rest;
+          }),
+        }
+      : schema
+    : null;
+
   return (
     <Helmet>
       {/* Standard metadata tags */}
@@ -70,21 +86,27 @@ export function SEO({
       <meta property="og:description" content={description} />
       <meta property="og:url" content={currentUrl} />
       <meta property="og:image" content={resolvedImage} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta
+        property="og:image:type"
+        content={resolvedImage.endsWith(".webp") ? "image/webp" : "image/jpeg"}
+      />
       <meta property="og:image:alt" content={fullTitle} />
 
       {/* Twitter Cards */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content="@hareemacademy" />
-      <meta name="twitter:creator" content={name} />
+      <meta name="twitter:creator" content="@hareemacademy" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={resolvedImage} />
       <meta name="twitter:image:alt" content={fullTitle} />
 
       {/* JSON-LD Schema Markup */}
-      {schema && (
+      {formattedSchema && (
         <script type="application/ld+json">
-          {JSON.stringify(schema)}
+          {JSON.stringify(formattedSchema)}
         </script>
       )}
     </Helmet>
