@@ -53,6 +53,7 @@ export default function AdminTestimonials() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "testimonials"] });
       qc.invalidateQueries({ queryKey: ["/api/testimonials"] });
+      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
       setOpen(false);
     },
   });
@@ -62,6 +63,7 @@ export default function AdminTestimonials() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin", "testimonials"] });
       qc.invalidateQueries({ queryKey: ["/api/testimonials"] });
+      qc.invalidateQueries({ queryKey: ["admin", "dashboard"] });
     },
   });
 

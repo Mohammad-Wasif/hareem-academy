@@ -57,14 +57,11 @@ import {
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
-  { href: "/admin/builder", label: "Page Builder", icon: FileText },
-
   { href: "/admin/media", label: "Media Manager", icon: ImageIcon },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/enrollments", label: "Enrollments", icon: Users },
   { href: "/admin/form-fields", label: "Form Fields", icon: ListChecks },
   { href: "/admin/contacts", label: "Messages", icon: MessageSquare },
-  { href: "/admin/leads", label: "Leads", icon: Mail },
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/faqs", label: "FAQs", icon: HelpCircle },
 ];
@@ -82,62 +79,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   // Mobile drawer state
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-
-  // Global search state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
-
-  // Notifications state
-  const [notifications, setNotifications] = useState([
-    {
-      id: 1,
-      title: "New Enrollment Inquiry",
-      description: "Ayesha Khan registered for Quranic Tajweed Beginners Course",
-      time: "5 minutes ago",
-      unread: true,
-      category: "enrollment",
-    },
-    {
-      id: 2,
-      title: "WhatsApp Click Logged",
-      description: "Organic visitor from Instagram clicked 'Chat on WhatsApp'",
-      time: "24 minutes ago",
-      unread: true,
-      category: "click",
-    },
-    {
-      id: 3,
-      title: "SEO Health Alert",
-      description: "Sitemap successfully crawled; 2 pages require meta updates",
-      time: "2 hours ago",
-      unread: false,
-      category: "seo",
-    },
-    {
-      id: 4,
-      title: "System Performance",
-      description: "Uptime remains at 99.98% over past 30 days summary metrics",
-      time: "1 day ago",
-      unread: false,
-      category: "health",
-    },
-  ]);
-
-  // Date range state
-  const [dateRange, setDateRange] = useState("7d");
-
-  // Quick Create Dialog state
-  const [quickCreateType, setQuickCreateType] = useState<
-    "none" | "page" | "media" | "course" | "testimonial" | "blog"
-  >("none");
-
-  // Form states for Quick Create Modal
-  const [courseForm, setCourseForm] = useState({ title: "", slug: "", level: "Beginner", duration: "3" });
-  const [testimonialForm, setTestimonialForm] = useState({ studentName: "", location: "", rating: "5", quote: "" });
-  const [pageForm, setPageForm] = useState({ title: "", slug: "", template: "course-landing" });
-  const [blogForm, setBlogForm] = useState({ title: "", author: "Admin", category: "Islamic Insights", content: "" });
-  const [uploadProgress, setUploadProgress] = useState(-1);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   // Keyboard shortcut listener for Sidebar collapse (Ctrl + \)
   useEffect(() => {
@@ -235,92 +176,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   const header = getHeaderDetails();
 
-  const handleNotificationRead = (id: number) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, unread: false } : n))
-    );
-  };
-
-  const handleMarkAllNotificationsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
-    toast({
-      title: "Success",
-      description: "All notifications marked as read.",
-    });
-  };
-
-  const handleQuickCreateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (quickCreateType === "course") {
-      toast({
-        title: "Course Created (Simulated)",
-        description: `Successfully added Course: ${courseForm.title}`,
-      });
-      setCourseForm({ title: "", slug: "", level: "Beginner", duration: "3" });
-    } else if (quickCreateType === "testimonial") {
-      toast({
-        title: "Testimonial Created (Simulated)",
-        description: `Successfully added Testimonial from ${testimonialForm.studentName}`,
-      });
-      setTestimonialForm({ studentName: "", location: "", rating: "5", quote: "" });
-    } else if (quickCreateType === "page") {
-      toast({
-        title: "Landing Page Created (Simulated)",
-        description: `Successfully created ${pageForm.title} (${pageForm.slug})`,
-      });
-      setPageForm({ title: "", slug: "", template: "course-landing" });
-    } else if (quickCreateType === "blog") {
-      toast({
-        title: "Article Published (Simulated)",
-        description: `Article "${blogForm.title}" published under ${blogForm.category}`,
-      });
-      setBlogForm({ title: "", author: "Admin", category: "Islamic Insights", content: "" });
-    } else if (quickCreateType === "media") {
-      if (!selectedFile) return;
-      setUploadProgress(0);
-      const interval = setInterval(() => {
-        setUploadProgress((prev) => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setTimeout(() => {
-              toast({
-                title: "Upload Successful (Simulated)",
-                description: `Successfully uploaded ${selectedFile.name} to Cloudinary.`,
-              });
-              setUploadProgress(-1);
-              setSelectedFile(null);
-              setQuickCreateType("none");
-            }, 300);
-            return 100;
-          }
-          return prev + 25;
-        });
-      }, 200);
-      return;
-    }
-    setQuickCreateType("none");
-  };
-
-  // Simulated search database
-  const searchDatabase = [
-    { title: "Quranic Arabic for Sisters", category: "Course", url: "/admin/courses" },
-    { title: "Urdu Language for Beginners", category: "Course", url: "/admin/courses" },
-    { title: "Tajweed Rules Workbook", category: "Media", url: "/admin/media" },
-    { title: "Zainab Fatima - Enrollment", category: "Lead", url: "/admin/enrollments" },
-    { title: "Aisha Begum - WhatsApp Click", category: "Lead", url: "/admin/leads" },
-
-  ];
-
-  const filteredSearchResults = searchQuery
-    ? searchDatabase.filter(
-        (item) =>
-          item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.category.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : [];
-
-  const unreadCount = notifications.filter((n) => n.unread).length;
-
   return (
     <div className="min-h-screen flex bg-[#F7F3EA] text-[#0F4D36] relative selection:bg-accent/30 overflow-x-hidden font-sans">
       {/* Background Subtle Geometric Pattern Overlay */}
@@ -328,9 +183,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
       {/* Left Sidebar - Desktop */}
       <aside
-        className={`hidden md:flex flex-col bg-[#0F4D36] text-white border-r border-[#0F4D36]/10 relative z-20 transition-all duration-500 ease-in-out shadow-2xl ${
-          isCollapsed ? "w-20" : "w-64"
-        }`}
+        className={`hidden md:flex flex-col bg-[#0F4D36] text-white border-r border-[#0F4D36]/10 relative z-20 transition-all duration-500 ease-in-out shadow-2xl ${isCollapsed ? "w-20" : "w-64"
+          }`}
       >
         {/* Sidebar Header */}
         <div className={`px-6 py-6 border-b border-white/10 flex items-center justify-between overflow-hidden`}>
@@ -372,11 +226,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <Link
                 key={n.href}
                 href={n.href}
-                className={`flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium transition-all group relative ${
-                  active
+                className={`flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium transition-all group relative ${active
                     ? "bg-[#D6B25E] text-[#0F4D36] shadow-md shadow-black/10 font-semibold"
                     : "text-[#FAF7F0]/85 hover:bg-white/10 hover:text-white"
-                }`}
+                  }`}
               >
                 <Icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 duration-300 ${active ? "text-[#0F4D36]" : "text-[#D6B25E]"}`} />
                 {!isCollapsed && (
@@ -461,11 +314,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                       key={n.href}
                       href={n.href}
                       onClick={() => setIsMobileOpen(false)}
-                      className={`flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                        active
+                      className={`flex items-center gap-3.5 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${active
                           ? "bg-[#D6B25E] text-[#0F4D36] shadow-lg font-semibold"
                           : "text-[#FAF7F0]/85 hover:bg-white/10"
-                      }`}
+                        }`}
                     >
                       <Icon className="w-4 h-4 text-[#D6B25E]" />
                       <span>{n.label}</span>
@@ -500,7 +352,20 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
       {/* Main Container */}
       <div className="flex-1 flex flex-col min-w-0 z-10">
-        {/* Global Header (Top) */}
+        {["/admin/faqs", "/admin/testimonials", "/admin/contacts", "/admin/form-fields", "/admin/enrollments"].some((p) =>
+          location.startsWith(p),
+        ) ? (
+          <div className="md:hidden px-4 pt-4">
+            <button
+              onClick={() => setIsMobileOpen(true)}
+              className="p-2 rounded-lg hover:bg-[#0F4D36]/5 border border-[#0F4D36]/10 text-[#0F4D36]"
+              aria-label="Open menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          </div>
+        ) : (
+        /* Global Header (Top) */
         <header className="sticky top-0 bg-[#F7F3EA]/90 backdrop-blur-md border-b border-[#0F4D36]/10 px-4 md:px-8 py-4 flex items-center justify-between z-10 gap-4">
           <div className="flex items-center gap-4">
             {/* Mobile Burger Menu Button */}
@@ -524,119 +389,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
           {/* Right Header Navigation Panel */}
           <div className="flex items-center gap-3">
-            {/* 1. Global Search Bar */}
-            <div className="relative max-w-xs md:max-w-md w-48 md:w-64">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#0F4D36]/40" />
-                <input
-                  type="text"
-                  placeholder="Global Search... (e.g. Arabic)"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setIsSearchFocused(true)}
-                  onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
-                  className="w-full pl-9 pr-4 py-2 text-xs rounded-full border border-[#0F4D36]/10 bg-white/70 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0F4D36]/30 placeholder-[#0F4D36]/40 text-[#0F4D36]"
-                />
-              </div>
-
-              {/* Search Results Dropdown Overlay */}
-              <AnimatePresence>
-                {isSearchFocused && searchQuery && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    className="absolute right-0 top-full mt-2 w-64 md:w-80 bg-white border border-[#0F4D36]/10 rounded-xl shadow-2xl z-50 overflow-hidden"
-                  >
-                    <div className="p-3 border-b border-[#0F4D36]/5 bg-[#FAF7F0] flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-bold tracking-widest text-[#0F4D36]/50">Search Results</span>
-                      <span className="text-[10px] text-muted-foreground">{filteredSearchResults.length} hits</span>
-                    </div>
-                    <div className="max-h-60 overflow-y-auto p-1 divide-y divide-gray-50">
-                      {filteredSearchResults.length > 0 ? (
-                        filteredSearchResults.map((result, idx) => (
-                          <Link
-                            key={idx}
-                            href={result.url}
-                            className="flex items-center justify-between p-2.5 rounded-lg hover:bg-[#FAF7F0] transition-colors"
-                          >
-                            <span className="text-xs font-medium text-[#0F4D36] truncate">{result.title}</span>
-                            <span className="text-[9px] px-2 py-0.5 bg-[#0F4D36]/5 rounded-full uppercase text-[#0F4D36]/60 font-bold font-mono">
-                              {result.category}
-                            </span>
-                          </Link>
-                        ))
-                      ) : (
-                        <div className="p-4 text-center text-xs text-muted-foreground">
-                          No results found matching "{searchQuery}"
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* 2. Notifications System Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="p-2.5 rounded-full border border-[#0F4D36]/10 hover:bg-[#0F4D36]/5 relative text-[#0F4D36] transition-colors cursor-pointer">
-                  <Bell className="w-4 h-4" />
-                  {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 w-4 h-4 bg-[#D6B25E] text-[#0F4D36] rounded-full text-[9px] font-bold flex items-center justify-center border-2 border-[#F7F3EA] animate-pulse">
-                      {unreadCount}
-                    </span>
-                  )}
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-80 bg-white border border-[#0F4D36]/15 rounded-xl p-0 shadow-2xl z-50">
-                <div className="p-4 border-b border-[#0F4D36]/10 flex items-center justify-between bg-[#FAF7F0] rounded-t-xl">
-                  <span className="font-serif font-bold text-sm text-[#0F4D36]">Activity Alerts</span>
-                  {unreadCount > 0 && (
-                    <button
-                      onClick={handleMarkAllNotificationsRead}
-                      className="text-[10px] text-[#D6B25E] hover:underline font-bold"
-                    >
-                      Mark all read
-                    </button>
-                  )}
-                </div>
-                <div className="divide-y divide-[#0F4D36]/5 max-h-72 overflow-y-auto">
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      onClick={() => handleNotificationRead(n.id)}
-                      className={`p-3.5 text-xs transition-colors hover:bg-[#FAF7F0] cursor-pointer flex gap-3 ${n.unread ? "bg-[#0F4D36]/[0.02] border-l-2 border-[#D6B25E]" : ""}`}
-                    >
-                      <div className="flex-1 space-y-1">
-                        <div className="flex justify-between items-start gap-2">
-                          <span className="font-bold text-[#0F4D36]">{n.title}</span>
-                          <span className="text-[9px] text-[#0F4D36]/50 whitespace-nowrap">{n.time}</span>
-                        </div>
-                        <p className="text-[#0F4D36]/75 leading-relaxed">{n.description}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* 3. Date Range Selector */}
-            <div className="hidden lg:block relative">
-              <select
-                value={dateRange}
-                onChange={(e) => setDateRange(e.target.value)}
-                className="pl-3 pr-8 py-2 text-xs rounded-full border border-[#0F4D36]/10 bg-white/70 focus:bg-white focus:outline-none text-[#0F4D36] font-medium appearance-none cursor-pointer"
-              >
-                <option value="today">Today Summary</option>
-                <option value="7d">Last 7 Days</option>
-                <option value="30d">Last 30 Days</option>
-                <option value="ytd">Year to Date (YTD)</option>
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-2.5 text-[#0F4D36]/50 pointer-events-none" />
-            </div>
-
-            {/* 4. Quick Create Button Dropdown */}
+            {/* Quick Create Button Dropdown (navigates to real pages) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button className="rounded-full bg-[#0F4D36] hover:bg-[#0F4D36]/90 text-white gap-1.5 px-4 text-xs font-semibold h-9 shadow-md cursor-pointer border border-[#D6B25E]/20">
@@ -646,14 +399,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48 bg-white border border-[#0F4D36]/15 rounded-xl shadow-xl z-50 p-1">
                 <DropdownMenuItem
-                  onClick={() => setQuickCreateType("page")}
-                  className="rounded-lg text-xs hover:bg-[#FAF7F0] focus:bg-[#FAF7F0] text-[#0F4D36] p-2 flex items-center gap-2 cursor-pointer"
-                >
-                  <Globe className="w-3.5 h-3.5 text-[#D6B25E]" />
-                  <span>New Landing Page</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => setQuickCreateType("media")}
+                  onClick={() => setLocation("/admin/media")}
                   className="rounded-lg text-xs hover:bg-[#FAF7F0] focus:bg-[#FAF7F0] text-[#0F4D36] p-2 flex items-center gap-2 cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5 text-[#D6B25E]" />
@@ -667,18 +413,18 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   <span>Create Course</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => setQuickCreateType("testimonial")}
+                  onClick={() => setLocation("/admin/testimonials")}
                   className="rounded-lg text-xs hover:bg-[#FAF7F0] focus:bg-[#FAF7F0] text-[#0F4D36] p-2 flex items-center gap-2 cursor-pointer"
                 >
                   <Star className="w-3.5 h-3.5 text-[#D6B25E]" />
                   <span>Add Testimonial</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => setQuickCreateType("blog")}
+                  onClick={() => setLocation("/admin/faqs")}
                   className="rounded-lg text-xs hover:bg-[#FAF7F0] focus:bg-[#FAF7F0] text-[#0F4D36] p-2 flex items-center gap-2 cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5 text-[#D6B25E]" />
-                  <span>Create Blog</span>
+                  <span>Add FAQ</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -722,269 +468,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
+        )}
 
         {/* Page Content Shell Wrapper */}
         <main className="flex-1 overflow-y-auto">
           {children}
         </main>
       </div>
-
-      {/* QUICK CREATE MODALS */}
-      {/* 1. New Landing Page Modal */}
-      <Dialog open={quickCreateType === "page"} onOpenChange={(open) => !open && setQuickCreateType("none")}>
-        <DialogContent className="max-w-md bg-white border border-[#0F4D36]/20 rounded-xl p-6 text-[#0F4D36]">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-xl font-bold flex items-center gap-2">
-              <Globe className="w-5 h-5 text-[#D6B25E]" />
-              <span>Create Landing Page</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground mt-1">
-              Initialize a custom course landing layout for SEO and conversion analytics.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleQuickCreateSubmit} className="space-y-4 my-2">
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Page Title</label>
-              <input
-                type="text"
-                required
-                value={pageForm.title}
-                onChange={(e) => setPageForm({ ...pageForm, title: e.target.value })}
-                placeholder="e.g. Learn Quranic Arabic Online"
-                className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Slug Path</label>
-              <input
-                type="text"
-                required
-                value={pageForm.slug}
-                onChange={(e) => setPageForm({ ...pageForm, slug: e.target.value })}
-                placeholder="e.g. online-quran-classes-sisters"
-                className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Layout Template</label>
-              <select
-                value={pageForm.template}
-                onChange={(e) => setPageForm({ ...pageForm, template: e.target.value })}
-                className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary focus:outline-none bg-white"
-              >
-                <option value="course-landing">Course Landing Page (Visual Header + Form)</option>
-                <option value="info-editorial">Islamic Editorial (Dense Layout + FAQs)</option>
-                <option value="lead-magnet">Lead Magnet Page (Free PDF Guide Download)</option>
-              </select>
-            </div>
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setQuickCreateType("none")} className="text-xs h-9">Cancel</Button>
-              <Button type="submit" className="bg-[#0F4D36] text-white hover:bg-[#0f4d36]/90 text-xs h-9 font-semibold">Create Page</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* 2. Upload Media Modal */}
-      <Dialog open={quickCreateType === "media"} onOpenChange={(open) => !open && setQuickCreateType("none")}>
-        <DialogContent className="max-w-md bg-white border border-[#0F4D36]/20 rounded-xl p-6 text-[#0F4D36]">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-xl font-bold flex items-center gap-2">
-              <Upload className="w-5 h-5 text-[#D6B25E]" />
-              <span>Upload Media Asset</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground mt-1">
-              Upload images, course documents, or certificates directly to Cloudinary.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleQuickCreateSubmit} className="space-y-4 my-2">
-            <div className="border-2 border-dashed border-[#0F4D36]/10 rounded-xl p-8 text-center bg-[#FAF7F0] hover:bg-[#FAF7F0]/80 transition-colors relative cursor-pointer">
-              <input
-                type="file"
-                onChange={(e) => e.target.files && setSelectedFile(e.target.files[0])}
-                className="absolute inset-0 opacity-0 cursor-pointer"
-              />
-              <Upload className="w-8 h-8 text-[#D6B25E] mx-auto mb-2" />
-              <p className="text-xs font-semibold text-[#0F4D36]">Drag & drop or click to choose file</p>
-              <p className="text-[10px] text-muted-foreground mt-1">Supports PNG, JPG, PDF (Max 15MB)</p>
-            </div>
-
-            {selectedFile && (
-              <div className="p-3 bg-[#0F4D36]/5 rounded-lg flex items-center justify-between text-xs font-medium">
-                <span className="truncate max-w-[250px]">{selectedFile.name}</span>
-                <span className="text-[10px] text-muted-foreground font-mono">{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</span>
-              </div>
-            )}
-
-            {uploadProgress >= 0 && (
-              <div className="space-y-2">
-                <div className="flex justify-between text-[10px] font-bold text-muted-foreground">
-                  <span>Uploading to CDN...</span>
-                  <span>{uploadProgress}%</span>
-                </div>
-                <div className="w-full bg-[#0F4D36]/10 h-2 rounded-full overflow-hidden">
-                  <div className="bg-[#D6B25E] h-full transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
-                </div>
-              </div>
-            )}
-
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setQuickCreateType("none")} className="text-xs h-9">Cancel</Button>
-              <Button type="submit" disabled={!selectedFile || uploadProgress >= 0} className="bg-[#0F4D36] text-white hover:bg-[#0f4d36]/90 text-xs h-9 font-semibold">
-                Upload Asset
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* 3. Add Testimonial Modal */}
-      <Dialog open={quickCreateType === "testimonial"} onOpenChange={(open) => !open && setQuickCreateType("none")}>
-        <DialogContent className="max-w-md bg-white border border-[#0F4D36]/20 rounded-xl p-6 text-[#0F4D36]">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-xl font-bold flex items-center gap-2">
-              <Star className="w-5 h-5 text-[#D6B25E]" />
-              <span>Add Student Testimonial</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground mt-1">
-              Add positive feedback, ratings, and quotes from sisters to display in social proof.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleQuickCreateSubmit} className="space-y-4 my-2">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Student Name</label>
-                <input
-                  type="text"
-                  required
-                  value={testimonialForm.studentName}
-                  onChange={(e) => setTestimonialForm({ ...testimonialForm, studentName: e.target.value })}
-                  placeholder="e.g. Fatima Ahmed"
-                  className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary"
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Location / City</label>
-                <input
-                  type="text"
-                  required
-                  value={testimonialForm.location}
-                  onChange={(e) => setTestimonialForm({ ...testimonialForm, location: e.target.value })}
-                  placeholder="e.g. London, UK"
-                  className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Course Reference</label>
-                <select
-                  className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs bg-white"
-                  defaultValue="Arabic for Beginners"
-                >
-                  <option value="Arabic for Beginners">Quranic Arabic (Beginners)</option>
-                  <option value="Urdu Reading">Urdu Language for Sisters</option>
-                  <option value="Tajweed Rules">Tajweed Classes</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Star Rating</label>
-                <select
-                  value={testimonialForm.rating}
-                  onChange={(e) => setTestimonialForm({ ...testimonialForm, rating: e.target.value })}
-                  className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs bg-white"
-                >
-                  <option value="5">5 Stars — Excellent</option>
-                  <option value="4">4 Stars — Very Good</option>
-                  <option value="3">3 Stars — Average</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Review Quote</label>
-              <textarea
-                required
-                rows={3}
-                value={testimonialForm.quote}
-                onChange={(e) => setTestimonialForm({ ...testimonialForm, quote: e.target.value })}
-                placeholder="The teacher is very patient. I can finally read Tajweed correctly."
-                className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary focus:outline-none"
-              />
-            </div>
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setQuickCreateType("none")} className="text-xs h-9">Cancel</Button>
-              <Button type="submit" className="bg-[#0F4D36] text-white hover:bg-[#0f4d36]/90 text-xs h-9 font-semibold">Save Testimonial</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* 4. Create Blog Modal */}
-      <Dialog open={quickCreateType === "blog"} onOpenChange={(open) => !open && setQuickCreateType("none")}>
-        <DialogContent className="max-w-md bg-white border border-[#0F4D36]/20 rounded-xl p-6 text-[#0F4D36]">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-xl font-bold flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[#D6B25E]" />
-              <span>Create Blog Article</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground mt-1">
-              Publish educational articles on Arabic morphology, Quranic vocabulary, or Tajweed tips.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleQuickCreateSubmit} className="space-y-4 my-2">
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Blog Title</label>
-              <input
-                type="text"
-                required
-                value={blogForm.title}
-                onChange={(e) => setBlogForm({ ...blogForm, title: e.target.value })}
-                placeholder="e.g. 5 Common Mistakes in Tajweed Recitation"
-                className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary focus:outline-none"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Category</label>
-                <select
-                  value={blogForm.category}
-                  onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
-                  className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs bg-white"
-                >
-                  <option value="Tajweed Rules">Tajweed & Recitation</option>
-                  <option value="Arabic Vocabulary">Arabic Vocabulary</option>
-                  <option value="Islamic Insights">Islamic Insights</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Author</label>
-                <input
-                  type="text"
-                  required
-                  value={blogForm.author}
-                  onChange={(e) => setBlogForm({ ...blogForm, author: e.target.value })}
-                  className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary focus:outline-none"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D36]/60">Article Content (Markdown Supported)</label>
-              <textarea
-                required
-                rows={5}
-                value={blogForm.content}
-                onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })}
-                placeholder="Write the article content..."
-                className="w-full p-2.5 mt-1 border border-[#0F4D36]/10 rounded-lg text-xs focus:ring-1 focus:ring-primary focus:outline-none"
-              />
-            </div>
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setQuickCreateType("none")} className="text-xs h-9">Cancel</Button>
-              <Button type="submit" className="bg-[#0F4D36] text-white hover:bg-[#0f4d36]/90 text-xs h-9 font-semibold">Publish Article</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

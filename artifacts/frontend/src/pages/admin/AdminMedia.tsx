@@ -1370,9 +1370,8 @@ export default function AdminMedia() {
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    if (file && selectedFile.isReal) {
-                      // Trigger real slot upload
-                      toast({ title: "Optimizing Layout Asset" });
+                    if (file) {
+                      toast({ title: "Uploading replacement asset..." });
                       const formData = new FormData();
                       formData.append("key", selectedFile.key);
                       formData.append("file", file);
@@ -1388,10 +1387,6 @@ export default function AdminMedia() {
                       }).catch(() => {
                         toast({ title: "Failed to update asset slot", variant: "destructive" });
                       });
-                    } else if (file) {
-                      // Virtual replace
-                      toast({ title: "Simulating file replacement" });
-                      handleFileUpload(file);
                     }
                   }}
                 />

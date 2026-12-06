@@ -150,7 +150,6 @@ export default function AdminCourses() {
   // Layout & Toolbar states
   const [activeDevice, setActiveDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   const [zoomLevel, setZoomLevel] = useState<number>(100);
-  const [editMode, setEditMode] = useState<"design" | "analytics" | "ab">("design");
   
   // Library filters
   const [search, setSearch] = useState("");
@@ -168,21 +167,11 @@ export default function AdminCourses() {
 
   // Dialog overlays
   const [isAddCourseOpen, setIsAddCourseOpen] = useState(false);
-  const [isAIWriterOpen, setIsAIWriterOpen] = useState(false);
 
   // Form states
   const [addForm, setAddForm] = useState({ title: "", slug: "custom-course", language: "Arabic", level: "Beginner" });
   const [inlineEditingField, setInlineEditingField] = useState<{ sectionId: string; field: string } | null>(null);
   const [inlineEditText, setInlineEditText] = useState("");
-
-  // AI assistant log
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [aiLogs, setAiLogs] = useState<string[]>([]);
-  const [aiResult, setAiResult] = useState("");
-  const [isAiThinking, setIsAiThinking] = useState(false);
-
-  // Data states simulator
-  const [sandboxState, setSandboxState] = useState<"success" | "loading" | "error" | "empty">("success");
 
   // Load list query
   const { data: serverCourses, isLoading: isListLoading } = useQuery({
@@ -359,38 +348,6 @@ export default function AdminCourses() {
     toast.success("Canvas text updated locally!");
   };
 
-  // AI Content Writer console
-  const runAICoachGenerator = () => {
-    if (!activeCourse) return;
-    setIsAiThinking(true);
-    setAiLogs(["Initializing GPT-4o-Course-Architect Agent...", "Reading course scope: " + activeCourse.title]);
-
-    setTimeout(() => {
-      setAiLogs(prev => [...prev, "Drafting syllabus modules with beginner-friendly pedagogy milestones..."]);
-    }, 450);
-
-    setTimeout(() => {
-      setAiLogs(prev => [...prev, "Synthesizing localized description copy parameters..."]);
-    }, 900);
-
-    setTimeout(() => {
-      setAiLogs(prev => [...prev, "Compiling final course summary outline..."]);
-      const generated = `Empowering sisters to read, translate, and contextualize classical Arabic syntax in standard script. Taught live by qualified native instructors.`;
-      setAiResult(generated);
-      setIsAiThinking(false);
-    }, 1500);
-  };
-
-  const applyAICopyResult = () => {
-    if (!activeCourse || !aiResult) return;
-    updateLocalCourse({ ...activeCourse, summary: aiResult });
-    setAiResult("");
-    setAiLogs([]);
-    setAiPrompt("");
-    setIsAIWriterOpen(false);
-    toast.success("AI generated summary applied to course form!");
-  };
-
   // Filtered course catalog list
   const filteredCourses = (serverCourses || []).filter(c => {
     const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase()) || c.slug.toLowerCase().includes(search.toLowerCase());
@@ -414,39 +371,15 @@ export default function AdminCourses() {
   // Fallback pattern to resolve closure narrowing and null safety issues
   const currentCourse = activeCourse || FALLBACK_COURSE;
 
-  // Render Visual Canvas elements based on simulation state
+  // Render Visual Canvas elements
   const renderCanvasBody = () => {
-    if (sandboxState === "loading") {
-      return (
-        <div className="min-h-[460px] flex flex-col items-center justify-center bg-white p-8">
-          <Loader2 className="w-12 h-12 animate-spin text-primary mb-4" />
-          <span className="text-xs font-bold uppercase tracking-widest text-[#0F4D36] animate-pulse">Synchronizing Visual Workspace...</span>
-        </div>
-      );
-    }
-
-    if (sandboxState === "error") {
-      return (
-        <div className="min-h-[460px] flex flex-col items-center justify-center bg-red-50 p-8 border border-red-200 rounded-2xl m-4 text-center">
-          <AlertTriangle className="w-12 h-12 text-red-700 mx-auto mb-4" />
-          <h3 className="font-serif text-xl font-bold text-red-950">Database Handshake Timeout</h3>
-          <p className="text-xs text-red-900 mt-2 max-w-sm mx-auto leading-relaxed">
-            Failed to fetch course details schemas from the database node client. Please retry connection.
-          </p>
-          <Button onClick={() => setSandboxState("success")} className="bg-red-700 text-white hover:bg-red-800 text-xs h-9 rounded-lg mt-4 px-6 font-semibold cursor-pointer">
-            Retry Sync
-          </Button>
-        </div>
-      );
-    }
-
-    if (sandboxState === "empty" || !activeCourse) {
+    if (!activeCourse) {
       return (
         <div className="min-h-[460px] flex flex-col items-center justify-center bg-white p-8 border border-dashed border-[#0F4D36]/20 rounded-2xl m-4 text-center">
           <BookOpen className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
           <h3 className="font-serif text-xl font-bold text-[#0F4D36]">No Course Selected</h3>
           <p className="text-xs text-muted-foreground mt-2 max-w-xs mx-auto">
-            The course library is currently empty or no course is selected. Select or configure course layouts.
+            Select a course from the left panel or create a new one.
           </p>
           <Button onClick={() => setIsAddCourseOpen(true)} className="bg-[#0F4D36] text-white hover:bg-[#0F4D36]/90 text-xs h-9 rounded-lg mt-4 px-6 font-semibold cursor-pointer">
             Add Course Syllabus
@@ -455,18 +388,8 @@ export default function AdminCourses() {
       );
     }
 
-    // Success State Render Workspace Canvas
     return (
       <div className="space-y-0 w-full relative">
-        {/* Heatmaps transparent canvas overlay */}
-        {editMode === "analytics" && (
-          <div className="absolute inset-0 z-40 pointer-events-none select-none overflow-hidden mix-blend-multiply bg-black/5">
-            <div className="absolute top-[8%] left-[50%] -translate-x-1/2 w-40 h-40 bg-red-500/35 rounded-full blur-[70px]" />
-            <div className="absolute top-[20%] left-[30%] w-32 h-32 bg-yellow-500/30 rounded-full blur-[50px]" />
-            <div className="absolute top-[40%] left-[50%] w-48 h-48 bg-red-500/40 rounded-full blur-[80px]" />
-            <div className="absolute top-[75%] left-[60%] w-36 h-36 bg-blue-500/25 rounded-full blur-[50px]" />
-          </div>
-        )}
 
         <div className={`relative transition-all duration-300 border-2 ${
           selectedSectionId === "hero" ? "border-[#D6B25E] ring-2 ring-[#D6B25E]/15" : "border-transparent hover:border-[#0F4D36]/20"
@@ -631,18 +554,12 @@ export default function AdminCourses() {
             </div>
           </div>
 
-          {/* Edit modes & Device bezels */}
+          {/* Device bezels */}
           <div className="flex flex-wrap items-center gap-4 bg-[#FAF7F0] p-1.5 rounded-lg border border-[#0F4D36]/5">
-            <div className="flex items-center border-r border-[#0F4D36]/10 pr-2">
+            <div className="flex items-center">
               <button onClick={() => setActiveDevice("desktop")} className={`p-1.5 rounded transition-all cursor-pointer ${activeDevice === "desktop" ? "bg-[#0F4D36] text-white" : "text-muted-foreground hover:bg-black/5"}`} title="Desktop viewport"><Monitor className="w-4 h-4" /></button>
               <button onClick={() => setActiveDevice("tablet")} className={`p-1.5 rounded transition-all cursor-pointer ${activeDevice === "tablet" ? "bg-[#0F4D36] text-white" : "text-muted-foreground hover:bg-black/5"}`} title="Tablet viewport"><Tablet className="w-4 h-4" /></button>
               <button onClick={() => setActiveDevice("mobile")} className={`p-1.5 rounded transition-all cursor-pointer ${activeDevice === "mobile" ? "bg-[#0F4D36] text-white" : "text-muted-foreground hover:bg-black/5"}`} title="Mobile viewport"><Smartphone className="w-4 h-4" /></button>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button onClick={() => setEditMode("design")} className={`flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold tracking-wider uppercase transition-all cursor-pointer ${editMode === "design" ? "bg-[#D6B25E] text-[#0F4D36]" : "text-muted-foreground hover:bg-black/5"}`}><Settings className="w-3.5 h-3.5" /><span>Design</span></button>
-              <button onClick={() => setEditMode("ab")} className={`flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold tracking-wider uppercase transition-all cursor-pointer ${editMode === "ab" ? "bg-[#D6B25E] text-[#0F4D36]" : "text-muted-foreground hover:bg-black/5"}`}><Split className="w-3.5 h-3.5" /><span>A/B Testing</span></button>
-              <button onClick={() => setEditMode("analytics")} className={`flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold tracking-wider uppercase transition-all cursor-pointer ${editMode === "analytics" ? "bg-[#D6B25E] text-[#0F4D36]" : "text-muted-foreground hover:bg-black/5"}`}><Activity className="w-3.5 h-3.5" /><span>Analytics</span></button>
             </div>
           </div>
 
@@ -810,10 +727,9 @@ export default function AdminCourses() {
         {/* Panel 3: Right Config settings (Right 3 cols) */}
         <div className="lg:col-span-3 space-y-4">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="bg-white border border-[#0F4D36]/10 rounded-xl p-4 shadow-sm">
-            <TabsList className="bg-[#FAF7F0] grid grid-cols-3 text-xs mb-4">
+            <TabsList className="bg-[#FAF7F0] grid grid-cols-2 text-xs mb-4">
               <TabsTrigger value="general" className="text-[9.5px] font-bold uppercase cursor-pointer">General</TabsTrigger>
               <TabsTrigger value="curriculum" className="text-[9.5px] font-bold uppercase cursor-pointer">Syllabus</TabsTrigger>
-              <TabsTrigger value="ai" className="text-[9.5px] font-bold uppercase cursor-pointer">AI Assist</TabsTrigger>
             </TabsList>
 
             {/* Tab 1: General Info */}
@@ -992,177 +908,8 @@ export default function AdminCourses() {
               </div>
             </TabsContent>
 
-            {/* Tab 3: AI Assistant */}
-            <TabsContent value="ai" className="space-y-4 text-xs text-left">
-              <div className="flex items-center justify-between border-b border-[#0F4D36]/5 pb-2">
-                <span className="text-[10px] font-bold uppercase text-muted-foreground font-serif">Course Coach AI</span>
-                <span className="text-[9px] uppercase bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">GPT-4o Engine</span>
-              </div>
-
-              <div className="space-y-3">
-                <Label className="text-[10px] uppercase font-bold text-muted-foreground">Select synthesis action:</Label>
-                <select
-                  value={aiPrompt}
-                  onChange={e => setAiPrompt(e.target.value)}
-                  className="w-full p-2 bg-[#FAF7F0] border border-[#0F4D36]/10 rounded-md text-xs font-semibold"
-                >
-                  <option value="">Choose task target...</option>
-                  <option value="desc">Generate localized Course description brief</option>
-                  <option value="syllabus">Syllabus curriculum breakdown milestones</option>
-                </select>
-
-                <Button
-                  onClick={runAICoachGenerator}
-                  disabled={!aiPrompt || isAiThinking}
-                  className="w-full bg-[#0F4D36] text-white hover:bg-[#0F4D36]/90 text-xs font-bold shadow-md cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4 mr-1 text-[#D6B25E]" />
-                  Generate Copy
-                </Button>
-
-                {aiLogs.length > 0 && (
-                  <div className="p-3 bg-[#0F4D36] text-emerald-400 font-mono text-[9px] rounded-lg border border-[#D6B25E]/30 leading-relaxed shadow-inner">
-                    <div className="flex items-center gap-1.5 border-b border-white/10 pb-1.5 mb-1.5 text-white">
-                      <Terminal className="w-3.5 h-3.5 text-[#D6B25E]" />
-                      <span className="text-[8.5px] uppercase font-bold tracking-wider">AI Terminal Log</span>
-                    </div>
-                    <div className="max-h-[100px] overflow-y-auto space-y-1">
-                      {aiLogs.map((log, index) => (
-                        <div key={index} className="flex gap-1">
-                          <span className="text-white/40">&gt;</span>
-                          <span>{log}</span>
-                        </div>
-                      ))}
-                      {isAiThinking && (
-                        <div className="flex items-center gap-1 text-white">
-                          <span className="text-white/40">&gt;</span>
-                          <span className="animate-pulse">Thinking...</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {aiResult && (
-                  <div className="p-3 bg-[#FAF7F0] border border-[#D6B25E]/20 rounded-xl space-y-2">
-                    <span className="font-bold text-[10px] text-[#0F4D36] block border-b border-black/5 pb-1">AI Recommendation:</span>
-                    <p className="text-[11px] leading-relaxed italic text-foreground/80">"{aiResult}"</p>
-                    <Button onClick={applyAICopyResult} className="w-full bg-emerald-700 text-white hover:bg-emerald-800 text-[10px] h-7 font-bold cursor-pointer">
-                      <Check className="w-3.5 h-3.5 mr-1" />
-                      Apply AI Summary
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </TabsContent>
           </Tabs>
 
-          {/* Split Analytics metric maps (Design mode dependent views) */}
-          {editMode === "ab" && (
-            <div className="bg-white border border-[#0F4D36]/10 rounded-xl p-4 shadow-sm space-y-3.5">
-              <div className="flex items-center justify-between border-b border-[#0F4D36]/5 pb-2">
-                <span className="text-[10px] font-bold uppercase text-muted-foreground">Course Landing Split Tests</span>
-                <span className="text-[9px] uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">A/B Testing Active</span>
-              </div>
-              <div className="space-y-2.5 text-xs text-left">
-                <div className="flex justify-between items-center p-2 bg-[#FAF7F0] border border-black/5 rounded">
-                  <span>Variant A (Original Description):</span>
-                  <strong className="font-bold text-[#0F4D36]">3.2% conversion</strong>
-                </div>
-                <div className="flex justify-between items-center p-2 bg-[#FAF7F0] border border-black/5 rounded relative overflow-hidden">
-                  <span>Variant B (Sisters-Focus Bio):</span>
-                  <strong className="font-bold text-emerald-700">4.8% conversion</strong>
-                  <div className="absolute right-1 top-1 bg-amber-500 text-white rounded-full p-0.5" title="winner">
-                    <Zap className="w-2.5 h-2.5 fill-white" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Realtime dropdown and scroll retentiondropoffs (Design mode dependent views) */}
-          {editMode === "analytics" && (
-            <div className="bg-white border border-[#0F4D36]/10 rounded-xl p-4 shadow-sm space-y-3.5 text-left">
-              <div className="flex items-center justify-between border-b border-[#0F4D36]/5 pb-2">
-                <span className="text-[10px] font-bold uppercase text-muted-foreground">Course View Retention Dropoffs</span>
-                <span className="text-[9px] uppercase bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Live</span>
-              </div>
-              <div className="space-y-2 text-xs">
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[9px] font-semibold text-muted-foreground">
-                    <span>Syllabus Grid Views</span>
-                    <span>100% Dropoff</span>
-                  </div>
-                  <div className="w-full bg-[#FAF7F0] rounded-full h-1.5">
-                    <div className="bg-emerald-600 h-1.5 rounded-full" style={{ width: "100%" }} />
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[9px] font-semibold text-muted-foreground">
-                    <span>Teacher Bio Panel Views</span>
-                    <span>68% Dropoff</span>
-                  </div>
-                  <div className="w-full bg-[#FAF7F0] rounded-full h-1.5">
-                    <div className="bg-emerald-600 h-1.5 rounded-full" style={{ width: "68%" }} />
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[9px] font-semibold text-muted-foreground">
-                    <span>Enrollment Button Clicks</span>
-                    <span>5.4% Convert</span>
-                  </div>
-                  <div className="w-full bg-[#FAF7F0] rounded-full h-1.5">
-                    <div className="bg-amber-500 h-1.5 rounded-full" style={{ width: "5.4%" }} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-        </div>
-      </div>
-
-      {/* 3. Sandbox state simulator floating buttons bar */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#0F4D36] text-white border border-[#D6B25E]/40 px-4 py-2.5 rounded-full shadow-2xl z-50 flex items-center gap-4 text-xs font-semibold select-none animate-bounce hover:animate-none">
-        <div className="flex items-center gap-1.5">
-          <Activity className="w-4 h-4 text-[#D6B25E]" />
-          <span>Course OS Simulator:</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setSandboxState("success")}
-            className={`px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider cursor-pointer transition-colors ${
-              sandboxState === "success" ? "bg-[#D6B25E] text-[#0F4D36]" : "bg-white/10 hover:bg-white/20"
-            }`}
-          >
-            Success
-          </button>
-          <button
-            onClick={() => setSandboxState("loading")}
-            className={`px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider cursor-pointer transition-colors ${
-              sandboxState === "loading" ? "bg-[#D6B25E] text-[#0F4D36]" : "bg-white/10 hover:bg-white/20"
-            }`}
-          >
-            Skeletons
-          </button>
-          <button
-            onClick={() => setSandboxState("error")}
-            className={`px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider cursor-pointer transition-colors ${
-              sandboxState === "error" ? "bg-[#D6B25E] text-[#0F4D36]" : "bg-white/10 hover:bg-white/20"
-            }`}
-          >
-            Error
-          </button>
-          <button
-            onClick={() => setSandboxState("empty")}
-            className={`px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-wider cursor-pointer transition-colors ${
-              sandboxState === "empty" ? "bg-[#D6B25E] text-[#0F4D36]" : "bg-white/10 hover:bg-white/20"
-            }`}
-          >
-            Empty
-          </button>
         </div>
       </div>
 

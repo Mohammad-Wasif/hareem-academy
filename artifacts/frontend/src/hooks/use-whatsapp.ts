@@ -15,7 +15,7 @@ export function useWhatsApp() {
     staleTime: 1000 * 60 * 10, // 10 minutes
   });
 
-  const generalSettings = settings?.["general"] || settings || {};
+  const generalSettings = settings?.["general"] || settings?.["settings_v1"] || settings || {};
   const commSettings = settings?.["communication"] || {};
 
   const rawNumber =

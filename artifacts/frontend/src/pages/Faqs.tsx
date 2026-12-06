@@ -1,84 +1,36 @@
 import { useState } from "react";
+import { useListFaqs } from "@workspace/api-client-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SEO } from "@/components/SEO";
 import { ChevronRight, Headphones, ArrowRight, HelpCircle } from "lucide-react";
 import { useWhatsApp } from "@/hooks/use-whatsapp";
 
-const OFFICIAL_FAQS = [
-  {
-    id: 1,
-    category: "General",
-    question: "Who can join Hareem Academy?",
-    answer: "Hareem Academy is exclusively for girls and women — sisters only. We welcome learners from different ages and backgrounds, whether you're starting from the basics or looking to strengthen your existing skills."
-  },
-  {
-    id: 2,
-    category: "General",
-    question: "Do I need any prior knowledge of Arabic or Urdu?",
-    answer: "Our Urdu course is beginner-friendly and starts from the basics.\n\nFor Arabic courses, students should be comfortable reading basic Urdu, as lessons and explanations are supported in Urdu to make learning Arabic easier and more effective."
-  },
-  {
-    id: 3,
-    category: "Admissions",
-    question: "Are the courses available for Indian sisters living abroad?",
-    answer: "Yes. Hareem Academy is designed to serve sisters in India as well as Indian families living abroad. Join our live online classes from the UAE, UK, or wherever you are, and learn comfortably with teachers familiar with the language and cultural background of Indian students."
-  },
-  {
-    id: 4,
-    category: "Classes",
-    question: "How are the classes conducted?",
-    answer: "Classes are held live online through Google Meet. You can interact with your teacher in real time, ask questions, practice during the lesson, and receive guidance throughout the class."
-  },
-  {
-    id: 5,
-    category: "Classes",
-    question: "What are the class timings?",
-    answer: "Each course has its own schedule. For example, Arabic Foundations currently runs Monday to Friday from 8:00 PM to 9:00 PM IST.\n\nPlease check the individual course page for the latest timings and batch availability."
-  },
-  {
-    id: 6,
-    category: "Classes",
-    question: "What if I miss a class?",
-    answer: "We understand that sometimes you may not be able to attend a class. If you miss a lesson, you can connect with your teacher or our team to understand what was covered and stay on track with the course."
-  },
-  {
-    id: 7,
-    category: "Admissions",
-    question: "Is there a free trial?",
-    answer: "Yes! Every course offers a free trial class, allowing you to experience the teaching style and classroom environment before enrolling.\n\nSimply click “Book Your Free Trial” on the relevant course page to get started."
-  },
-  {
-    id: 8,
-    category: "Admissions",
-    question: "How much do the courses cost?",
-    answer: "Fees vary depending on the course and level. You can find the latest pricing and course details on each individual course page."
-  },
-  {
-    id: 9,
-    category: "Admissions",
-    question: "How do I enroll?",
-    answer: "Choose the course you're interested in and click “Book Your Free Trial” or “Enroll Now.” Submit your details, and our team will contact you on WhatsApp to guide you through the next steps and confirm your place."
-  }
-];
-
 export default function Faqs() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const { whatsappUrl } = useWhatsApp();
+  const { data: faqs = [], isLoading } = useListFaqs();
+
+  const normalizedFaqs = faqs.map((f) => ({
+    ...f,
+    category: f.category?.trim() || "General",
+  }));
 
   const categoriesSet = new Set<string>(["All"]);
-  OFFICIAL_FAQS.forEach((item) => {
+  normalizedFaqs.forEach((item) => {
     if (item.category) categoriesSet.add(item.category);
   });
   const categories = Array.from(categoriesSet);
 
-  const filteredFaqs = activeCategory === "All"
-    ? OFFICIAL_FAQS
-    : OFFICIAL_FAQS.filter((f) => f.category === activeCategory);
+  const filteredFaqs =
+    activeCategory === "All"
+      ? normalizedFaqs
+      : normalizedFaqs.filter((f) => f.category === activeCategory);
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -102,7 +54,7 @@ export default function Faqs() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": OFFICIAL_FAQS.map((faq) => ({
+    "mainEntity": normalizedFaqs.map((faq) => ({
       "@type": "Question",
       "name": faq.question,
       "acceptedAnswer": {
@@ -158,19 +110,17 @@ export default function Faqs() {
                     <li key={cat} className="shrink-0">
                       <button
                         onClick={() => setActiveCategory(cat)}
-                        className={`w-auto md:w-full whitespace-nowrap text-left px-3.5 py-2 md:py-2.5 rounded-xl font-sans text-xs md:text-sm font-semibold transition-all flex justify-between items-center gap-2 group cursor-pointer ${
-                          isActive
+                        className={`w-auto md:w-full whitespace-nowrap text-left px-3.5 py-2 md:py-2.5 rounded-xl font-sans text-xs md:text-sm font-semibold transition-all flex justify-between items-center gap-2 group cursor-pointer ${isActive
                             ? "bg-[#00450d] text-white shadow-sm"
                             : "text-[#41493e] hover:bg-[#f3f4f5] hover:text-[#00450d] bg-gray-50 md:bg-transparent"
-                        }`}
+                          }`}
                       >
                         <span>{cat}</span>
                         <ChevronRight
-                          className={`hidden md:block w-3.5 h-3.5 transition-transform ${
-                            isActive
+                          className={`hidden md:block w-3.5 h-3.5 transition-transform ${isActive
                               ? "text-white"
                               : "opacity-0 group-hover:opacity-100 transition-opacity"
-                          }`}
+                            }`}
                         />
                       </button>
                     </li>
@@ -182,22 +132,34 @@ export default function Faqs() {
 
           {/* Accordion List */}
           <div className="md:col-span-8 flex flex-col space-y-3">
-            <Accordion type="single" collapsible className="w-full space-y-3">
-              {filteredFaqs.map((faq, index) => (
-                <AccordionItem
-                  key={faq.id || index}
-                  value={`item-${faq.id || index}`}
-                  className="bg-white rounded-2xl shadow-[0_4px_16px_rgba(0,53,39,0.03)] border border-gray-200/70 overflow-hidden transition-all duration-200"
-                >
-                  <AccordionTrigger className="w-full flex justify-between items-center p-4 sm:p-5 text-left font-serif font-semibold text-base sm:text-lg bg-[#003527] text-white [&>svg]:text-white hover:no-underline cursor-pointer">
-                    <span>{faq.question}</span>
-                  </AccordionTrigger>
-                  <AccordionContent className="bg-white text-[#00450d] p-4 sm:p-5 text-xs sm:text-sm leading-relaxed border-t border-gray-200/70 whitespace-pre-line text-justify [text-align-last:left]">
-                    {faq.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            {isLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3, 4].map((n) => (
+                  <Skeleton key={n} className="h-16 w-full rounded-2xl" />
+                ))}
+              </div>
+            ) : filteredFaqs.length === 0 ? (
+              <div className="bg-white rounded-2xl p-8 border border-gray-200/70 text-center text-sm text-[#41493e]">
+                No FAQs available in this category yet.
+              </div>
+            ) : (
+              <Accordion type="single" collapsible className="w-full space-y-3">
+                {filteredFaqs.map((faq, index) => (
+                  <AccordionItem
+                    key={faq.id || index}
+                    value={`item-${faq.id || index}`}
+                    className="bg-white rounded-2xl shadow-[0_4px_16px_rgba(0,53,39,0.03)] border border-gray-200/70 overflow-hidden transition-all duration-200"
+                  >
+                    <AccordionTrigger className="w-full flex justify-between items-center p-4 sm:p-5 text-left font-serif font-semibold text-base sm:text-lg bg-[#003527] text-white [&>svg]:text-white hover:no-underline cursor-pointer">
+                      <span>{faq.question}</span>
+                    </AccordionTrigger>
+                    <AccordionContent className="bg-white text-[#00450d] p-4 sm:p-5 text-xs sm:text-sm leading-relaxed border-t border-gray-200/70 whitespace-pre-line text-justify [text-align-last:left]">
+                      {faq.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            )}
           </div>
         </div>
 

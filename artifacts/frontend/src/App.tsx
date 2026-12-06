@@ -38,13 +38,11 @@ const AdminCourses = React.lazy(() => import("@/pages/admin/AdminCourses"));
 const AdminCourseEdit = React.lazy(() => import("@/pages/admin/AdminCourseEdit"));
 const AdminEnrollments = React.lazy(() => import("@/pages/admin/AdminEnrollments"));
 const AdminContacts = React.lazy(() => import("@/pages/admin/AdminContacts"));
-const AdminLeads = React.lazy(() => import("@/pages/admin/AdminLeads"));
 const AdminTestimonials = React.lazy(() => import("@/pages/admin/AdminTestimonials"));
 const AdminFaqs = React.lazy(() => import("@/pages/admin/AdminFaqs"));
 const AdminFormFields = React.lazy(() => import("@/pages/admin/AdminFormFields"));
 
 const AdminMedia = React.lazy(() => import("@/pages/admin/AdminMedia"));
-const AdminBuilder = React.lazy(() => import("@/pages/admin/AdminBuilder"));
 const AdminSettings = React.lazy(() => import("@/pages/admin/AdminSettings"));
 
 
@@ -105,12 +103,10 @@ function AdminRoutes() {
           <Route path="/admin/courses/:id/edit" component={AdminCourses} />
 
           <Route path="/admin/media" component={AdminMedia} />
-          <Route path="/admin/builder" component={AdminBuilder} />
           <Route path="/admin/settings" component={AdminSettings} />
 
           <Route path="/admin/enrollments" component={AdminEnrollments} />
           <Route path="/admin/contacts" component={AdminContacts} />
-          <Route path="/admin/leads" component={AdminLeads} />
           <Route path="/admin/testimonials" component={AdminTestimonials} />
           <Route path="/admin/faqs" component={AdminFaqs} />
           <Route path="/admin/form-fields" component={AdminFormFields} />
