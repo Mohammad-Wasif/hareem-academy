@@ -35,7 +35,6 @@ const AdminLayout = React.lazy(() => import("@/pages/admin/AdminLayout"));
 const AdminLogin = React.lazy(() => import("@/pages/admin/AdminLogin"));
 const AdminDashboard = React.lazy(() => import("@/pages/admin/AdminDashboard"));
 const AdminCourses = React.lazy(() => import("@/pages/admin/AdminCourses"));
-const AdminCourseEdit = React.lazy(() => import("@/pages/admin/AdminCourseEdit"));
 const AdminEnrollments = React.lazy(() => import("@/pages/admin/AdminEnrollments"));
 const AdminContacts = React.lazy(() => import("@/pages/admin/AdminContacts"));
 const AdminTestimonials = React.lazy(() => import("@/pages/admin/AdminTestimonials"));
