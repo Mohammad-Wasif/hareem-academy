@@ -1,14 +1,14 @@
 import { Course } from "@workspace/api-client-react";
 import {
-  CheckCircle2,
-  Info,
-  Mail,
-  ShieldCheck,
+  CreditCard,
+  Headphones,
+  Phone,
   Users,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import EnrollmentModal from "@/components/EnrollmentModal";
 import { Button } from "@/components/ui/button";
+import { useWhatsApp } from "@/hooks/use-whatsapp";
 import {
   REGIONAL_PRICING_OPTIONS,
   RegionKey,
@@ -45,19 +45,14 @@ export function FeeStructureCard({
   return (
     <div className="bg-white rounded-2xl border border-[#e6e8ea] shadow-[0_8px_30px_rgba(0,53,39,0.06)] overflow-hidden">
       {/* Header */}
-      <div className="px-5 py-4 bg-[#f7f9fb] border-b border-[#e6e8ea] flex items-center justify-between gap-2">
-        <div>
-          <h2 className="font-serif font-bold text-base text-[#003527]">
-            Fee Structure
-          </h2>
-          <p className="text-[11px] text-[#5c6660] font-sans">
-            Select your region for monthly tuition
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#003527]/10 text-[#003527] font-sans text-[10px] font-semibold">
-          <ShieldCheck className="w-3 h-3" />
-          Official Fee
-        </span>
+      <div className="px-5 py-4 bg-[#f7f9fb] border-b border-[#e6e8ea]">
+        <h2 className="font-serif font-bold text-base text-[#003527] uppercase tracking-wide flex items-center gap-2">
+          <CreditCard className="w-4 h-4 text-[#006b5f]" />
+          Fee Structure
+        </h2>
+        <p className="text-[11px] text-[#5c6660] font-sans mt-0.5">
+          Select your region for monthly tuition
+        </p>
       </div>
 
       <div className="p-5 space-y-5">
@@ -126,7 +121,7 @@ export function FeeStructureCard({
           <div className="mt-3 pt-3 border-t border-[#e6e8ea] flex items-center justify-between text-xs">
             <span className="text-[#5c6660]">Admission Fee</span>
             <span className="font-medium text-[#191c1e] text-right">
-              {admissionFee ?? "Available on enquiry"}
+              {admissionFee ?? "Free of cost"}
             </span>
           </div>
         </div>
@@ -141,9 +136,9 @@ export function FeeStructureCard({
               Admissions Currently Closed
             </Button>
           ) : (
-            <EnrollmentModal mode="enroll" defaultCourseSlug={course.slug}>
+            <EnrollmentModal mode="trial" defaultCourseSlug={course.slug}>
               <Button className="w-full h-11 rounded-xl bg-[#003527] hover:bg-[#064e3b] text-white font-sans text-xs font-semibold shadow-sm cursor-pointer">
-                Apply for Admission
+                Book Free Trial
               </Button>
             </EnrollmentModal>
           )}
@@ -155,26 +150,103 @@ export function FeeStructureCard({
             className="w-full h-10 rounded-xl bg-[#f7f9fb] hover:bg-[#eceef0] text-[#003527] border border-[#e0e3e5] font-sans text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
           >
             <FaWhatsapp className="w-4 h-4 text-[#006b5f]" />
-            Consult via WhatsApp
+            Enquire on WhatsApp
           </a>
         </div>
+      </div>
+    </div>
+  );
+}
 
-        {/* Trust Indicators */}
-        <div className="pt-3 border-t border-[#e6e8ea] space-y-1.5">
-          {[
-            "Exclusively for girls & women (Sisters Only)",
-            "100% live interactive classes — no recordings",
-            "Qualified female teachers",
-          ].map((item) => (
-            <div
-              key={item}
-              className="flex items-center gap-2 text-[11px] text-[#404944]"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#006b5f] shrink-0" />
-              <span>{item}</span>
-            </div>
-          ))}
+export function EligibilityFormatCard({ course }: { course: Course }) {
+  const isUrdu =
+    course.language?.toLowerCase() === "urdu" ||
+    course.slug?.toLowerCase().includes("urdu");
+  const isIntermediate =
+    course.slug?.toLowerCase().includes("intermediate") ||
+    course.level?.toLowerCase().includes("intermediate");
+
+  const prerequisites = isUrdu
+    ? "No Prior Urdu Knowledge Required"
+    : isIntermediate
+      ? "Basic Arabic Knowledge Required"
+      : "Prior Urdu Knowledge Required";
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#e6e8ea] p-4 space-y-3 shadow-xs">
+      <h3 className="font-serif font-bold text-sm text-[#003527] uppercase tracking-wide flex items-center gap-2">
+        <Users className="w-4 h-4 text-[#006b5f]" />
+        Eligibility &amp; Format
+      </h3>
+      <div className="space-y-2 text-xs text-[#404944]">
+        <div className="flex justify-between gap-2">
+          <span className="text-[#5c6660]">Eligibility</span>
+          <span className="font-medium text-[#191c1e] text-right">
+            Girls &amp; Women Only
+          </span>
         </div>
+        <div className="flex justify-between gap-2">
+          <span className="text-[#5c6660]">Prerequisites</span>
+          <span className="font-medium text-[#191c1e] text-right">
+            {prerequisites}
+          </span>
+        </div>
+        <div className="flex justify-between gap-2">
+          <span className="text-[#5c6660]">Delivery</span>
+          <span className="font-medium text-[#191c1e] text-right">
+            Live Online Classes
+          </span>
+        </div>
+        <div className="flex justify-between gap-2">
+          <span className="text-[#5c6660]">Platform</span>
+          <span className="font-medium text-[#191c1e] text-right">
+            Google Meet / Zoom
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AdmissionsSupportCard({
+  whatsappUrl,
+}: {
+  whatsappUrl: string;
+}) {
+  const { whatsappNumber } = useWhatsApp();
+  const cleanPhone = whatsappNumber.replace(/[^0-9]/g, "");
+
+  return (
+    <div className="bg-white rounded-2xl border border-[#e6e8ea] p-4 space-y-3 shadow-xs">
+      <div className="space-y-1">
+        <h3 className="font-serif font-bold text-sm text-[#003527] uppercase tracking-wide flex items-center gap-2">
+          <Headphones className="w-4 h-4 text-[#006b5f]" />
+          Admissions Support
+        </h3>
+        <p className="text-xs text-[#404944] leading-relaxed">
+          Unsure before enrolling? Have questions about batch timings or
+          prerequisites? Our team is here to guide you at every step. Get
+          personalised assistance for all course related needs below.
+        </p>
+      </div>
+
+      <div className="space-y-2 pt-0.5">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full h-10 rounded-xl bg-[#003527] hover:bg-[#064e3b] text-white font-sans text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors shadow-xs"
+        >
+          <FaWhatsapp className="w-4 h-4 text-[#ffe088]" />
+          Chat With Us
+        </a>
+        <a
+          href={`tel:+${cleanPhone}`}
+          className="w-full h-10 rounded-xl bg-[#f7f9fb] hover:bg-[#eceef0] text-[#003527] border border-[#e0e3e5] font-sans text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+        >
+          <Phone className="w-3.5 h-3.5 text-[#006b5f]" />
+          Call Our Team
+        </a>
       </div>
     </div>
   );
@@ -189,81 +261,8 @@ export function AdditionalSidebarCards({
 }) {
   return (
     <div className="space-y-4">
-      {/* Eligibility & Learning Format */}
-      <div className="bg-white rounded-2xl border border-[#e6e8ea] p-4 space-y-3 shadow-xs">
-        <h3 className="font-serif font-bold text-sm text-[#003527] flex items-center gap-2">
-          <Users className="w-4 h-4 text-[#006b5f]" />
-          Eligibility &amp; Format
-        </h3>
-        <div className="space-y-2 text-xs text-[#404944]">
-          <div className="flex justify-between gap-2">
-            <span className="text-[#5c6660]">Eligibility</span>
-            <span className="font-medium text-[#191c1e] text-right">
-              {course.forWhom || "Girls & Women"}
-            </span>
-          </div>
-          <div className="flex justify-between gap-2">
-            <span className="text-[#5c6660]">Level</span>
-            <span className="font-medium text-[#191c1e] text-right">
-              {course.level}
-            </span>
-          </div>
-          <div className="flex justify-between gap-2">
-            <span className="text-[#5c6660]">Delivery</span>
-            <span className="font-medium text-[#191c1e] text-right">
-              {course.platform}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Important Admission Info */}
-      <div className="bg-white rounded-2xl border border-[#e6e8ea] p-4 space-y-2.5 shadow-xs">
-        <h3 className="font-serif font-bold text-sm text-[#003527] flex items-center gap-2">
-          <Info className="w-4 h-4 text-[#735c00]" />
-          Admission &amp; Trial Info
-        </h3>
-        <p className="text-xs text-[#404944] leading-relaxed">
-          Unsure before enrolling? Book a complimentary trial session to meet
-          your teacher and experience our live classroom style.
-        </p>
-        <EnrollmentModal mode="trial" defaultCourseSlug={course.slug}>
-          <Button
-            variant="outline"
-            className="w-full h-9 rounded-xl border-[#003527]/25 text-[#003527] hover:bg-[#f2f4f6] text-xs font-semibold cursor-pointer"
-          >
-            Book a Free Trial Class
-          </Button>
-        </EnrollmentModal>
-      </div>
-
-      {/* Support Contact */}
-      <div className="bg-white rounded-2xl border border-[#e6e8ea] p-4 space-y-2 shadow-xs">
-        <h3 className="font-serif font-bold text-sm text-[#003527]">
-          Admissions Support
-        </h3>
-        <p className="text-xs text-[#404944]">
-          Have questions about batch timings or prerequisites?
-        </p>
-        <div className="space-y-1.5 pt-1 text-xs">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-[#006b5f] hover:underline font-medium"
-          >
-            <FaWhatsapp className="w-3.5 h-3.5" />
-            Chat with Admissions on WhatsApp
-          </a>
-          <a
-            href="mailto:hareem.educational.academy@gmail.com"
-            className="flex items-center gap-2 text-[#404944] hover:text-[#003527] font-medium break-all"
-          >
-            <Mail className="w-3.5 h-3.5 text-[#006b5f] shrink-0" />
-            hareem.educational.academy@gmail.com
-          </a>
-        </div>
-      </div>
+      <EligibilityFormatCard course={course} />
+      <AdmissionsSupportCard whatsappUrl={whatsappUrl} />
     </div>
   );
 }

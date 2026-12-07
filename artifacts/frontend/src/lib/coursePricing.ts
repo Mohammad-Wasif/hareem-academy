@@ -100,6 +100,12 @@ export function buildCourseWhatsAppUrl(
   currencyCode: string,
 ): string {
   const message = `Assalamu Alaikum! I would like to enquire about the ${courseTitle} (${regionLabel} - ${currencyCode}).`;
-  const separator = baseWhatsappUrl.includes("?") ? "&" : "?";
-  return `${baseWhatsappUrl}${separator}text=${encodeURIComponent(message)}`;
+  try {
+    const url = new URL(baseWhatsappUrl);
+    url.searchParams.set("text", message);
+    return url.toString();
+  } catch {
+    const base = baseWhatsappUrl.split("?")[0] || baseWhatsappUrl;
+    return `${base}?text=${encodeURIComponent(message)}`;
+  }
 }

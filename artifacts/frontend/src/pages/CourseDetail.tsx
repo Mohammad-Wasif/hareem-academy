@@ -1,9 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "wouter";
 import {
   useGetCourse,
-  useListCourses,
-  useListFaqs,
   getGetCourseQueryKey,
 } from "@workspace/api-client-react";
 import {
@@ -16,7 +14,6 @@ import {
   GraduationCap,
   HelpCircle,
   Lock,
-  MessageCircle,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -35,9 +32,10 @@ import {
 } from "@/components/ui/accordion";
 import EnrollmentModal from "@/components/EnrollmentModal";
 import PremiumImage from "@/components/PremiumImage";
-import CourseCard from "@/components/CourseCard";
 import {
   AdditionalSidebarCards,
+  AdmissionsSupportCard,
+  EligibilityFormatCard,
   FeeStructureCard,
 } from "@/components/course/FeeStructureSidebar";
 import { useWhatsApp } from "@/hooks/use-whatsapp";
@@ -68,30 +66,6 @@ export default function CourseDetail() {
       queryKey: getGetCourseQueryKey(slug),
     },
   });
-
-  const { data: allCourses = [] } = useListCourses();
-  const { data: allFaqs = [] } = useListFaqs();
-
-  const relatedCourses = useMemo(
-    () => allCourses.filter((c) => c.slug !== slug).slice(0, 3),
-    [allCourses, slug],
-  );
-
-  const faqs = useMemo(() => {
-    if (!course || allFaqs.length === 0) return allFaqs;
-    const lang = course.language?.toLowerCase() || "";
-    const relevant = allFaqs.filter((f) => {
-      const cat = (f.category || "").toLowerCase();
-      const q = (f.question || "").toLowerCase();
-      return (
-        cat === "general" ||
-        cat === "classes" ||
-        cat === "enrollment" ||
-        (lang && (cat.includes(lang) || q.includes(lang)))
-      );
-    });
-    return (relevant.length > 0 ? relevant : allFaqs).slice(0, 8);
-  }, [course, allFaqs]);
 
   if (isLoading) {
     return (
@@ -131,12 +105,6 @@ export default function CourseDetail() {
   const courseWhatsappUrl = buildCourseWhatsAppUrl(
     whatsappUrl,
     course.title,
-    selectedOption.label,
-    monthlyPrice.currencyCode,
-  );
-  const helpChooseWhatsappUrl = buildCourseWhatsAppUrl(
-    whatsappUrl,
-    `${course.title} (Help Me Choose)`,
     selectedOption.label,
     monthlyPrice.currencyCode,
   );
@@ -247,7 +215,6 @@ export default function CourseDetail() {
     ];
 
   const highlights = Array.isArray(course.highlights) ? course.highlights : [];
-  const curriculum = Array.isArray(course.curriculum) ? course.curriculum : [];
 
   return (
     <div className="w-full bg-[#f7f9fb] text-[#191c1e] font-sans antialiased pb-20 lg:pb-0">
@@ -368,27 +335,16 @@ export default function CourseDetail() {
         </div>
       </section>
 
-      {/* Mobile Fee Card (near top for mobile visitors) */}
-      <section className="lg:hidden px-4 sm:px-6 pb-6">
-        <div className="max-w-6xl mx-auto">
-          <FeeStructureCard
-            course={course}
-            region={region}
-            onRegionChange={setRegion}
-            whatsappUrl={whatsappUrl}
-          />
-        </div>
-      </section>
-
       {/* C. Main Two-Column Content & Sticky Sidebar */}
-      <section className="w-full px-4 sm:px-6 lg:px-8 pb-12">
+      <section className="w-full px-4 sm:px-6 lg:px-8 pb-6">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column (60–65% -> 8/12 cols) */}
           <div className="lg:col-span-8 space-y-6">
             {/* Section 1: Course Overview */}
             <div className="bg-white rounded-2xl border border-[#e6e8ea] p-5 sm:p-6 shadow-2xs space-y-4">
               <div className="flex items-center justify-between gap-2 border-b border-[#f0f2f4] pb-3">
-                <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527]">
+                <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527] uppercase tracking-wide flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#006b5f]" />
                   Course Overview
                 </h2>
                 <span className="text-[11px] font-mono text-[#5c6660] bg-[#f7f9fb] px-2.5 py-0.5 rounded-md border border-[#e6e8ea]">
@@ -439,7 +395,8 @@ export default function CourseDetail() {
             {/* Section 2: What You Will Learn */}
             {highlights.length > 0 && (
               <div className="bg-white rounded-2xl border border-[#e6e8ea] p-5 sm:p-6 shadow-2xs space-y-4">
-                <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527] border-b border-[#f0f2f4] pb-3">
+                <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527] uppercase tracking-wide border-b border-[#f0f2f4] pb-3 flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-[#006b5f]" />
                   What You Will Learn
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -458,55 +415,15 @@ export default function CourseDetail() {
               </div>
             )}
 
-            {/* Section 3: Course Curriculum (Database-driven) */}
-            {curriculum.length > 0 && (
-              <div className="bg-white rounded-2xl border border-[#e6e8ea] p-5 sm:p-6 shadow-2xs space-y-4">
-                <div className="flex items-center justify-between gap-2 border-b border-[#f0f2f4] pb-3">
-                  <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527]">
-                    Course Curriculum
-                  </h2>
-                  <span className="text-[11px] font-medium text-[#5c6660]">
-                    {curriculum.length}{" "}
-                    {curriculum.length === 1 ? "Module" : "Modules"}
-                  </span>
-                </div>
-
-                <Accordion
-                  type="single"
-                  collapsible
-                  defaultValue="module-0"
-                  className="space-y-2"
-                >
-                  {curriculum.map((mod, idx) => (
-                    <AccordionItem
-                      key={idx}
-                      value={`module-${idx}`}
-                      className="rounded-xl border border-[#e6e8ea] bg-[#f7f9fb] px-4"
-                    >
-                      <AccordionTrigger className="py-3 hover:no-underline text-left">
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-full bg-[#003527] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
-                          <span className="font-serif font-bold text-xs sm:text-sm text-[#003527]">
-                            {mod.title}
-                          </span>
-                        </div>
-                      </AccordionTrigger>
-                      {mod.description && (
-                        <AccordionContent className="pb-3 pt-1 text-xs text-[#404944] leading-relaxed pl-9">
-                          {mod.description}
-                        </AccordionContent>
-                      )}
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              </div>
-            )}
+            {/* Mobile: Eligibility & Format (after What You Will Learn) */}
+            <div className="lg:hidden">
+              <EligibilityFormatCard course={course} />
+            </div>
 
             {/* Section 4: How Classes Work */}
             <div className="bg-white rounded-2xl border border-[#e6e8ea] p-5 sm:p-6 shadow-2xs space-y-4">
-              <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527] border-b border-[#f0f2f4] pb-3">
+              <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527] uppercase tracking-wide border-b border-[#f0f2f4] pb-3 flex items-center gap-2">
+                <Video className="w-4 h-4 text-[#006b5f]" />
                 How Classes Work
               </h2>
 
@@ -558,41 +475,15 @@ export default function CourseDetail() {
               </div>
             </div>
 
-            {/* Section 5: Frequently Asked Questions (Database-driven) */}
-            {faqs.length > 0 && (
-              <div className="bg-white rounded-2xl border border-[#e6e8ea] p-5 sm:p-6 shadow-2xs space-y-4">
-                <div className="flex items-center gap-2 border-b border-[#f0f2f4] pb-3">
-                  <HelpCircle className="w-4 h-4 text-[#006b5f]" />
-                  <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527]">
-                    Frequently Asked Questions
-                  </h2>
-                </div>
-
-                <Accordion type="single" collapsible className="space-y-2">
-                  {faqs.map((faq) => (
-                    <AccordionItem
-                      key={faq.id}
-                      value={`faq-${faq.id}`}
-                      className="rounded-xl border border-[#e6e8ea] bg-[#f7f9fb] px-4"
-                    >
-                      <AccordionTrigger className="py-3 hover:no-underline text-left font-serif font-semibold text-xs sm:text-sm text-[#003527]">
-                        {faq.question}
-                      </AccordionTrigger>
-                      <AccordionContent className="pb-3 pt-1 text-xs text-[#404944] leading-relaxed">
-                        {faq.answer}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              </div>
-            )}
-
-            {/* Mobile Additional Sidebar Cards */}
-            <div className="lg:hidden">
-              <AdditionalSidebarCards
+            {/* Mobile: Fee Structure & Admissions Support (after How Classes Work) */}
+            <div className="lg:hidden space-y-6">
+              <FeeStructureCard
                 course={course}
-                whatsappUrl={courseWhatsappUrl}
+                region={region}
+                onRegionChange={setRegion}
+                whatsappUrl={whatsappUrl}
               />
+              <AdmissionsSupportCard whatsappUrl={courseWhatsappUrl} />
             </div>
           </div>
 
@@ -612,59 +503,62 @@ export default function CourseDetail() {
         </div>
       </section>
 
-      {/* D. Bottom Sections */}
-      {/* Related Courses */}
-      {relatedCourses.length > 0 && (
-        <section className="w-full px-4 sm:px-6 lg:px-8 py-10 bg-white border-t border-[#e6e8ea]">
-          <div className="max-w-6xl mx-auto space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#006b5f]">
-                  Explore More Programs
-                </span>
-                <h2 className="font-serif text-lg sm:text-xl font-bold text-[#003527]">
-                  Related Courses
-                </h2>
-              </div>
-              <Link
-                href="/courses"
-                className="text-xs font-semibold text-[#006b5f] hover:underline"
-              >
-                View All Courses →
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedCourses.map((rel) => (
-                <CourseCard key={rel.id} course={rel} variant="courses" />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Help Choosing a Course */}
-      <section className="w-full px-4 sm:px-6 lg:px-8 py-8 bg-[#f7f9fb] border-t border-[#e6e8ea]">
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl border border-[#e6e8ea] p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-2xs">
-          <div className="space-y-1.5">
-            <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527]">
-              Not sure if this level is the right fit?
+      {/* Full-Width Frequently Asked Questions (Desktop full width, Mobile last) */}
+      <section className="w-full px-4 sm:px-6 lg:px-8 pb-10">
+        <div className="max-w-6xl mx-auto bg-white rounded-2xl border border-[#e6e8ea] p-5 sm:p-6 shadow-2xs space-y-4">
+          <div className="flex items-center gap-2 border-b border-[#f0f2f4] pb-3">
+            <HelpCircle className="w-4 h-4 text-[#006b5f]" />
+            <h2 className="font-serif text-base sm:text-lg font-bold text-[#003527] uppercase tracking-wide">
+              Frequently Asked Questions
             </h2>
-            <p className="text-xs text-[#404944] leading-relaxed max-w-xl">
-              Speak calmly with our admissions team before committing. We will
-              help assess your current reading level and recommend the best
-              cohort for you.
-            </p>
           </div>
-          <a
-            href={helpChooseWhatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#f2f4f6] hover:bg-[#e6e8ea] text-[#003527] border border-[#d8ddd9] text-xs font-semibold transition-colors"
-          >
-            <MessageCircle className="w-4 h-4 text-[#006b5f]" />
-            Help Me Choose
-          </a>
+
+          <Accordion type="single" collapsible className="space-y-2">
+            {[
+              {
+                id: 1,
+                question: "Who can enroll in this course?",
+                answer: `This course is designed for girls and women who want to learn and improve their ${isUrdu ? "Urdu" : "Arabic"} skills, whether they are complete beginners or have prior knowledge.`,
+              },
+              {
+                id: 2,
+                question: "Do I need any prior knowledge to join?",
+                answer:
+                  "No. Beginners are welcome. Our courses follow a structured learning approach, starting with the fundamentals and progressing step by step.",
+              },
+              {
+                id: 3,
+                question: "Are classes live or pre-recorded?",
+                answer:
+                  "All classes are conducted live online, allowing students to interact directly with their teachers and ask questions during lessons. Classes are not recorded.",
+              },
+              {
+                id: 4,
+                question: "How can I enrol in the course?",
+                answer:
+                  "You can book a free trial class through our website. Our team will guide you through the course details, available batches and admission process.",
+              },
+              {
+                id: 5,
+                question: "Can I join from outside India?",
+                answer:
+                  "Absolutely! We have students from the UAE & UK. Classes are on Zoom, so you can join from anywhere in the world.",
+              },
+            ].map((faq) => (
+              <AccordionItem
+                key={faq.id}
+                value={`faq-${faq.id}`}
+                className="rounded-xl border border-[#e6e8ea] bg-[#f7f9fb] px-4"
+              >
+                <AccordionTrigger className="py-3 hover:no-underline text-left font-serif font-semibold text-xs sm:text-sm text-[#003527]">
+                  {faq.question}
+                </AccordionTrigger>
+                <AccordionContent className="pb-3 pt-1 text-xs text-[#404944] leading-relaxed">
+                  {faq.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
 
@@ -684,9 +578,9 @@ export default function CourseDetail() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             {!isClosed && (
-              <EnrollmentModal mode="enroll" defaultCourseSlug={course.slug}>
+              <EnrollmentModal mode="trial" defaultCourseSlug={course.slug}>
                 <Button className="w-full sm:w-auto h-11 px-7 rounded-xl bg-[#ffe088] hover:bg-[#e9c349] text-[#241a00] font-sans text-xs font-bold cursor-pointer">
-                  Apply for Admission
+                  Book Free Trial
                 </Button>
               </EnrollmentModal>
             )}
@@ -697,7 +591,7 @@ export default function CourseDetail() {
               className="w-full sm:w-auto h-11 px-6 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-sans text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
               <FaWhatsapp className="w-4 h-4" />
-              Consult via WhatsApp
+              Enquire on WhatsApp
             </a>
           </div>
         </div>
@@ -717,9 +611,9 @@ export default function CourseDetail() {
               </span>
             </span>
           </div>
-          <EnrollmentModal mode="enroll" defaultCourseSlug={course.slug}>
+          <EnrollmentModal mode="trial" defaultCourseSlug={course.slug}>
             <Button className="h-10 px-5 rounded-xl bg-[#003527] hover:bg-[#064e3b] text-white text-xs font-semibold shrink-0 cursor-pointer">
-              Apply for Admission
+              Book Free Trial
             </Button>
           </EnrollmentModal>
         </div>
