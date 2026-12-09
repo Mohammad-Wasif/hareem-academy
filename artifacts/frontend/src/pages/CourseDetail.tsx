@@ -15,12 +15,9 @@ import {
   HelpCircle,
   Lock,
   Share2,
-  ShieldCheck,
-  Sparkles,
   Users,
   Video,
 } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
 import { SEO } from "@/components/SEO";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -559,41 +556,6 @@ export default function CourseDetail() {
               </AccordionItem>
             ))}
           </Accordion>
-        </div>
-      </section>
-
-      {/* Final Admission CTA */}
-      <section className="w-full px-4 sm:px-6 lg:px-8 py-12 bg-[#003527] text-white">
-        <div className="max-w-4xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#ffe088] text-[11px] font-semibold">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Sisters-Only Online Academy
-          </div>
-          <h2 className="font-serif text-xl sm:text-2xl font-bold">
-            Ready to Begin {course.title}?
-          </h2>
-          <p className="text-xs sm:text-sm text-[#cde6dc] max-w-xl mx-auto leading-relaxed">
-            Reserve your seat in the upcoming live cohort or book a free trial
-            class to experience our teaching approach first.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            {!isClosed && (
-              <EnrollmentModal mode="trial" defaultCourseSlug={course.slug}>
-                <Button className="w-full sm:w-auto h-11 px-7 rounded-xl bg-[#ffe088] hover:bg-[#e9c349] text-[#241a00] font-sans text-xs font-bold cursor-pointer">
-                  Book Free Trial
-                </Button>
-              </EnrollmentModal>
-            )}
-            <a
-              href={courseWhatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto h-11 px-6 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-sans text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
-            >
-              <FaWhatsapp className="w-4 h-4" />
-              Enquire on WhatsApp
-            </a>
-          </div>
         </div>
       </section>
 
