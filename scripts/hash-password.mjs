@@ -1,4 +1,7 @@
-import bcrypt from "bcrypt";
+import { createRequire } from "module";
+
+const require = createRequire(new URL("../artifacts/backend/package.json", import.meta.url));
+const bcrypt = require("bcrypt");
 
 const password = process.argv[2];
 if (!password) {
